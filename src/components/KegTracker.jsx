@@ -11,7 +11,7 @@ const STATUS_OPTIONS = [
   'Dirty | Remote',
 ]
 
-const SIZE_OPTIONS = ['20L', '30L', '50L', '60L', 'CAN12', 'CAN16']
+const SIZE_OPTIONS = ['20L', '30L', '50L', '60L', 'PET20', 'CAN12', 'CAN16']
 
 const SEARCH_FIELDS = [
   { value: 'keg_id',         label: 'Keg ID' },

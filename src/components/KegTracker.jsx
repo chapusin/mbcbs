@@ -70,6 +70,7 @@ export default function KegTracker() {
 
   const saveKeg = async () => {
     setSaving(true)
+    const now = new Date().toISOString()
     if (bulkEdit) {
       // Only update fields the user actually changed
       if (Object.keys(bulkChanges).length === 0) {
@@ -82,6 +83,13 @@ export default function KegTracker() {
       if ('can_count' in payload) {
         payload.can_count = payload.can_count !== '' ? parseInt(payload.can_count) : null
       }
+      // Check if status or location changed — add audit fields
+      const trackedFields = ['status', 'location']
+      const changedTracked = trackedFields.filter(f => f in payload)
+      if (changedTracked.length > 0) {
+        payload.last_change_date = now
+        payload.field_changed = changedTracked.join(', ')
+      }
       for (const id of selectedKegs) {
         const { error } = await supabase.from('kegs').update(payload).eq('id', id)
         if (error) { console.error(error); showToast('Bulk update failed', 'error'); setSaving(false); return }
@@ -90,6 +98,17 @@ export default function KegTracker() {
     } else {
       const payload = { ...currentKeg, can_count: currentKeg.can_count !== '' ? parseInt(currentKeg.can_count) : null }
       if (currentKeg.id) {
+        // Fetch current values to detect what changed
+        const { data: existing } = await supabase.from('kegs').select('status, location').eq('id', currentKeg.id).single()
+        if (existing) {
+          const changed = []
+          if (existing.status !== payload.status) changed.push('status')
+          if (existing.location !== payload.location) changed.push('location')
+          if (changed.length > 0) {
+            payload.last_change_date = now
+            payload.field_changed = changed.join(', ')
+          }
+        }
         const { error } = await supabase.from('kegs').update(payload).eq('id', currentKeg.id)
         if (error) { console.error(error); showToast('Update failed', 'error'); setSaving(false); return }
         showToast('Entry updated')
@@ -223,19 +242,21 @@ export default function KegTracker() {
                 <th style={s.th}>Keg ID</th>
                 <th style={s.th}>Location</th>
                 <th style={s.th}>Status</th>
-                <th style={s.th}>Date</th>
+                <th style={s.th}>Keg/Can Date</th>
                 <th style={s.th}>Size</th>
                 <th style={s.th}>Batch #</th>
                 <th style={s.th}>Invoice #</th>
                 <th style={s.th}>Can Count</th>
+                <th style={s.th}>Last Change</th>
+                <th style={s.th}>Field Changed</th>
                 <th style={{ ...s.th, textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={10} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>Loading…</td></tr>
+                <tr><td colSpan={12} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>Loading…</td></tr>
               ) : kegs.length === 0 ? (
-                <tr><td colSpan={10} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>No entries found</td></tr>
+                <tr><td colSpan={12} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>No entries found</td></tr>
               ) : kegs.map((keg, i) => (
                 <tr key={keg.id} className="keg-row"
                   style={{ background: selectedKegs.includes(keg.id) ? 'rgba(245,158,11,0.06)' : undefined, animationDelay: `${i * 0.02}s` }}>
@@ -250,6 +271,8 @@ export default function KegTracker() {
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.batch_number || '—'}</td>
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.can_count != null ? keg.can_count : '—'}</td>
+                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.last_change_date ? new Date(keg.last_change_date).toLocaleString() : '—'}</td>
+                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.field_changed || '—'}</td>
                   <td style={{ ...s.td, textAlign: 'right' }}>
                     <button style={{ ...s.btn('ghost'), padding: '5px 12px', fontSize: 13, marginRight: 6 }} onClick={() => openEdit(keg)}>Edit</button>
                     <button style={{ ...s.btn('danger'), padding: '5px 12px', fontSize: 13 }} onClick={() => deleteKeg(keg.id)}>Delete</button>
@@ -319,7 +342,7 @@ export default function KegTracker() {
                 {/* Date */}
                 <div>
                   <label style={{ ...s.label, color: bulkEdit && bulkChanges.date !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                    Date {bulkEdit && bulkChanges.date !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
+                    Keg/Can Date {bulkEdit && bulkChanges.date !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
                   </label>
                   <input type="date" style={{ ...s.input, opacity: bulkEdit && bulkChanges.date === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.date !== undefined ? 'var(--amber)' : '#44403C' }}
                     value={currentKeg.date} onChange={e => updateField('date', e.target.value)} />
@@ -367,6 +390,17 @@ export default function KegTracker() {
                       style={{ ...s.input, border: `1px solid ${bulkEdit && bulkChanges.can_count !== undefined ? 'rgba(99,102,241,0.6)' : 'rgba(99,102,241,0.25)'}`, opacity: bulkEdit && bulkChanges.can_count === undefined ? 0.45 : 1 }}
                       placeholder="Number of cans" value={currentKeg.can_count}
                       onChange={e => updateField('can_count', e.target.value)} />
+                  </div>
+                )}
+
+                {/* Audit trail (read-only, shown when editing existing entry) */}
+                {!bulkEdit && currentKeg.id && (currentKeg.last_change_date || currentKeg.field_changed) && (
+                  <div style={{ background: 'rgba(120,113,108,0.08)', border: '1px solid rgba(120,113,108,0.2)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: 'var(--muted)' }}>
+                    <span style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 11 }}>Last Change</span>
+                    <div style={{ marginTop: 4 }}>
+                      {currentKeg.last_change_date ? new Date(currentKeg.last_change_date).toLocaleString() : '—'}
+                      {currentKeg.field_changed && <span style={{ marginLeft: 8, color: 'var(--amber)' }}>({currentKeg.field_changed})</span>}
+                    </div>
                   </div>
                 )}
 

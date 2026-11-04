@@ -51,7 +51,7 @@ export default function App() {
     <div className="min-h-screen" style={{ background: 'var(--dark)' }}>
       {/* Header */}
       <header style={{ background: 'var(--dark-2)', borderBottom: '1px solid var(--dark-3)' }}>
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="mx-auto px-6 py-4 flex items-center justify-between" style={{ maxWidth: 1600 }}>
 
           {/* Logo */}
           <div className="flex items-center gap-3">
@@ -119,7 +119,7 @@ export default function App() {
       </header>
 
       {/* Page Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8 fade-in" key={activeTab}>
+      <main className="mx-auto px-6 py-8 fade-in" style={{ maxWidth: 1600 }} key={activeTab}>
         {activeTab === 'tracker'   && <KegTracker />}
         {activeTab === 'inventory' && <Inventory />}
       </main>

@@ -245,18 +245,19 @@ export default function Inventory() {
                 <th style={s.th}>Location</th>
                 <th style={s.th}>Size</th>
                 <th style={s.th}>Status</th>
+                <th style={s.th}>Keg/Can Date</th>
+                <th style={s.th}>Last Change</th>
+                <th style={s.th}>Field Changed</th>
                 <th style={s.th}>Batch Name</th>
                 <th style={s.th}>Invoice #</th>
                 <th style={{ ...s.thNum }}>Can Count</th>
-                <th style={s.th}>Last Change</th>
-                <th style={s.th}>Field Changed</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={9} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>Loading…</td></tr>
+                <tr><td colSpan={10} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>Loading…</td></tr>
               ) : cansInStock.length === 0 ? (
-                <tr><td colSpan={9} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>No cans in stock</td></tr>
+                <tr><td colSpan={10} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>No cans in stock</td></tr>
               ) : cansInStock.map((keg) => (
                 <tr key={keg.id} className="keg-row">
                   <td style={{ ...s.td, fontWeight: 600, color: '#A5B4FC' }}>{keg.keg_id}</td>
@@ -268,13 +269,14 @@ export default function Inventory() {
                     }}>{keg.size}</span>
                   </td>
                   <td style={s.td}><StatusBadge status={keg.status} /></td>
+                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.date || '—'}</td>
+                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.last_change_date ? new Date(keg.last_change_date).toLocaleString() : '—'}</td>
+                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.field_changed || '—'}</td>
                   <td style={{ ...s.td, color: 'var(--amber)', fontWeight: 600 }}>{keg.batch_number || '—'}</td>
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
                   <td style={{ ...s.tdNum, fontWeight: 700, color: keg.can_count != null ? 'var(--light)' : 'var(--dark-3)' }}>
                     {keg.can_count != null ? keg.can_count : '—'}
                   </td>
-                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.last_change_date ? new Date(keg.last_change_date).toLocaleString() : '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.field_changed || '—'}</td>
                 </tr>
               ))}
             </tbody>

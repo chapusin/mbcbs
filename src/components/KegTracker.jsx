@@ -273,7 +273,7 @@ export default function KegTracker() {
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.can_count != null ? keg.can_count : '—'}</td>
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
                   <td style={{ ...s.td, textAlign: 'right' }}>
-                    <button style={{ ...s.btn('ghost'), padding: '5px 12px', fontSize: 13, marginRight: 6 }} onClick={() => openEdit(keg)}>Edit</button>
+                    <button style={{ padding: '5px 12px', fontSize: 13, marginRight: 6, borderRadius: 7, border: '1px solid rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.15)', color: '#A5B4FC', cursor: 'pointer', fontWeight: 500, fontFamily: 'DM Sans, sans-serif' }} onClick={() => openEdit(keg)}>Edit</button>
                     <button style={{ ...s.btn('danger'), padding: '5px 12px', fontSize: 13 }} onClick={() => deleteKeg(keg.id)}>Delete</button>
                   </td>
                 </tr>

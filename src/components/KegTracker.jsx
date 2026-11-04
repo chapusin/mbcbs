@@ -246,8 +246,8 @@ export default function KegTracker() {
                 <th style={s.th}>Field Changed</th>
                 <th style={s.th}>Size</th>
                 <th style={s.th}>Batch #</th>
-                <th style={s.th}>Invoice #</th>
                 <th style={s.th}>Can Count</th>
+                <th style={s.th}>Invoice #</th>
                 <th style={{ ...s.th, textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
@@ -270,8 +270,8 @@ export default function KegTracker() {
                   <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.field_changed || '—'}</td>
                   <td style={s.td}>{keg.size ? sizeBadge(keg.size) : '—'}</td>
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.batch_number || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
                   <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.can_count != null ? keg.can_count : '—'}</td>
+                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
                   <td style={{ ...s.td, textAlign: 'right' }}>
                     <button style={{ ...s.btn('ghost'), padding: '5px 12px', fontSize: 13, marginRight: 6 }} onClick={() => openEdit(keg)}>Edit</button>
                     <button style={{ ...s.btn('danger'), padding: '5px 12px', fontSize: 13 }} onClick={() => deleteKeg(keg.id)}>Delete</button>

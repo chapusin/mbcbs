@@ -83,8 +83,8 @@ export default function KegTracker() {
       if ('can_count' in payload) {
         payload.can_count = payload.can_count !== '' ? parseInt(payload.can_count) : null
       }
-      // Check if status or location changed — add audit fields
-      const trackedFields = ['status', 'location']
+      // Check which fields changed — add audit fields
+      const trackedFields = ['status', 'location', 'size', 'date', 'batch_number', 'invoice_number', 'can_count']
       const changedTracked = trackedFields.filter(f => f in payload)
       if (changedTracked.length > 0) {
         payload.last_change_date = now
@@ -99,11 +99,10 @@ export default function KegTracker() {
       const payload = { ...currentKeg, can_count: currentKeg.can_count !== '' ? parseInt(currentKeg.can_count) : null }
       if (currentKeg.id) {
         // Fetch current values to detect what changed
-        const { data: existing } = await supabase.from('kegs').select('status, location').eq('id', currentKeg.id).single()
+        const { data: existing } = await supabase.from('kegs').select('status, location, size, date, batch_number, invoice_number, can_count').eq('id', currentKeg.id).single()
         if (existing) {
-          const changed = []
-          if (existing.status !== payload.status) changed.push('status')
-          if (existing.location !== payload.location) changed.push('location')
+          const trackedFields = ['status', 'location', 'size', 'date', 'batch_number', 'invoice_number', 'can_count']
+          const changed = trackedFields.filter(f => String(existing[f] ?? '') !== String(payload[f] ?? ''))
           if (changed.length > 0) {
             payload.last_change_date = now
             payload.field_changed = changed.join(', ')

@@ -312,7 +312,7 @@ export default function KegTracker({ addRequest = 0 }) {
                   <th>{t.fields.invoice_number}</th>
                   <th>{t.tracker.cols.lastChange}</th>
                   <th>{t.tracker.cols.changed}</th>
-                  <th className="num"><span className="sr">{t.tracker.cols.actions}</span></th>
+                  <th className="num act-col"><span className="sr">{t.tracker.cols.actions}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -330,7 +330,7 @@ export default function KegTracker({ addRequest = 0 }) {
                       <td>{keg.invoice_number || <span className="muted">—</span>}</td>
                       <td className="small">{fmtStamp(keg.last_change_date, lang)}</td>
                       <td className="small">{fmtChanged(keg.field_changed, t)}</td>
-                      <td>
+                      <td className="act-col">
                         <div className="acts">
                           <button type="button" className="btn sm" onClick={() => openEdit(keg)}>{t.tracker.edit}</button>
                         </div>

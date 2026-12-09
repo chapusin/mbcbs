@@ -124,7 +124,7 @@ div.count:hover { background: transparent; }
 
 /* ── Filters ── */
 .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
-.filters .board-h { margin-right: auto; align-self: center; }
+.filters .board-h { margin-right: auto; align-self: flex-start; margin-top: 18px; }
 .field { display: flex; flex-direction: column; gap: 4px; font: 600 12px Archivo, sans-serif; color: var(--ink-2); }
 .input {
   font: 500 15px Archivo, sans-serif; height: 42px; border: 1px solid var(--steel-3); border-radius: 3px;
@@ -132,8 +132,13 @@ div.count:hover { background: transparent; }
 }
 .input::placeholder { color: #6B7279; }
 .input:disabled { background: var(--steel); color: var(--ink-2); }
-.f-search { width: 260px; }
+.f-search { width: 240px; }
 .f-date { width: 150px; }
+.f-by { width: 150px; }
+.rules { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rule { display: flex; gap: 8px; align-items: flex-end; }
+.rule-x { width: 42px; height: 42px; padding: 0; justify-content: center; flex: 0 0 auto; }
+.rule-add { height: 36px; }
 
 /* ── Ledger (paper table) ── */
 .ledger-wrap { background: var(--paper); border: 1px solid var(--steel-2); border-radius: 3px; overflow: clip; }
@@ -271,9 +276,13 @@ div.count:hover { background: transparent; }
   .count .lbl { font-size: 10px; letter-spacing: .04em; }
   .count .long { display: none; }
   .filters { gap: 8px; }
-  .filters .board-h { width: 100%; font-size: 24px; }
-  .f-by { flex: 0 0 130px; }
-  .f-search { flex: 1 1 160px; width: auto; }
+  .filters .board-h { width: 100%; font-size: 24px; margin-top: 0; }
+  .f-by { flex: 0 0 128px; width: auto; }
+  .f-search { flex: 1 1 auto; width: auto; min-width: 0; }
+  .rules { order: 1; flex: 1 1 100%; align-items: stretch; }
+  .rule .input { height: 46px; }
+  .rule-x { width: 46px; height: 46px; }
+  .rule-add { align-self: flex-start; min-height: 44px; }
   .f-date { flex: 1 1 130px; width: auto; }
   .selbar .ids { display: none; }
   .selbar { position: fixed; left: 0; right: 0; top: auto; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 99; padding: 10px 12px; }
@@ -282,8 +291,6 @@ div.count:hover { background: transparent; }
   .f-toggle { flex: 0 0 auto; align-self: flex-end; min-height: 46px; order: 2; }
   .f-toggle[aria-pressed="true"] { background: var(--graphite); border-color: var(--graphite); color: #fff; }
   .filters .board-h { order: 0; }
-  .f-search { order: 1; }
-  .f-by { order: 3; flex: 1 1 100%; }
   .f-date { order: 4; }
   .f-clear { order: 5; flex: 1 0 100%; }
   .ccards { display: flex; flex-direction: column; gap: 10px; }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { supabase } from '../supabaseClient'
-import { useLang, statusKey, isCan, fmtDate, fmtStamp, fmtChanged } from '../i18n'
+import { useLang, STATUS_KEYS, statusKey, isCan, fmtDate, fmtStamp, fmtChanged } from '../i18n'
 import { StatusPill, StatusCounts, Dialog, Toast, useToast, useNarrow, Icon } from './ui'
 
 // Stored values: keep these exact strings, the Tap Dashboard and reports read them.
@@ -15,6 +15,11 @@ const STATUS_OPTIONS = [
 const SIZE_OPTIONS = ['20L', '30L', '50L', '60L', 'PET20', 'CAN12', 'CAN16']
 
 const SEARCH_FIELDS = ['keg_id', 'location', 'status', 'size', 'batch_number', 'invoice_number']
+// These filter with a dropdown of the values in the list, so a typo can't empty the results.
+const PICK_FIELDS = ['location', 'status', 'size']
+const norm = v => String(v ?? '').trim().toLowerCase()
+let ruleSeq = 0
+const newRule = field => ({ id: ++ruleSeq, field, value: '' })
 
 const TRACKED_FIELDS = ['status', 'location', 'size', 'date', 'batch_number', 'invoice_number', 'can_count']
 
@@ -29,10 +34,8 @@ export default function KegTracker({ addRequest = 0 }) {
   const [kegs, setKegs]                     = useState([])
   const [loading, setLoading]               = useState(true)
   const [loadError, setLoadError]           = useState(false)
-  const [searchTerm, setSearchTerm]         = useState('')
-  const [searchCategory, setSearchCategory] = useState('keg_id')
+  const [rules, setRules]                   = useState(() => [newRule('keg_id')])
   const [dateRange, setDateRange]           = useState({ start: '', end: '' })
-  const [statusFilter, setStatusFilter]     = useState(null)
   const [showModal, setShowModal]           = useState(false)
   const [selectedKegs, setSelectedKegs]     = useState([])
   const [bulkEdit, setBulkEdit]             = useState(false)
@@ -58,20 +61,52 @@ export default function KegTracker({ addRequest = 0 }) {
   // Phone nav "+ Registrar"
   useEffect(() => { if (addRequest > 0) openAdd() }, [addRequest]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Filters run on the loaded list: same matches as the old ilike / date-range queries.
+  // Filters run on the loaded list and stack: a keg shows only if it matches every rule.
+  // Text fields match a part of the value (as the old ilike did); dropdown fields match exactly.
   const visible = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase()
+    const active = rules.map(r => ({ ...r, value: r.value.trim().toLowerCase() })).filter(r => r.value)
     return kegs.filter(k => {
-      if (statusFilter && statusKey(k.status) !== statusFilter) return false
-      if (term && !String(k[searchCategory] ?? '').toLowerCase().includes(term)) return false
+      for (const r of active) {
+        if (r.field === 'status') { if (statusKey(k.status) !== r.value) return false }
+        else if (PICK_FIELDS.includes(r.field)) { if (norm(k[r.field]) !== r.value) return false }
+        else if (!norm(k[r.field]).includes(r.value)) return false
+      }
       if (dateRange.start && (!k.date || k.date < dateRange.start)) return false
       if (dateRange.end && (!k.date || k.date > dateRange.end)) return false
       return true
     })
-  }, [kegs, statusFilter, searchTerm, searchCategory, dateRange])
+  }, [kegs, rules, dateRange])
 
-  const filtered = !!(statusFilter || searchTerm || dateRange.start || dateRange.end)
-  const clearFilters = () => { setSearchTerm(''); setDateRange({ start: '', end: '' }); setStatusFilter(null) }
+  // Dropdown choices: the values present in the data (statuses in lifecycle order).
+  const choices = useMemo(() => {
+    const present = f => [...new Map(kegs.filter(k => norm(k[f])).map(k => [norm(k[f]), String(k[f]).trim()])).entries()]
+      .sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true }))
+    const keys = new Set(kegs.map(k => statusKey(k.status)))
+    return {
+      location: present('location'),
+      size: present('size'),
+      status: [...STATUS_KEYS, 'washing', 'other'].filter(k => STATUS_KEYS.includes(k) || keys.has(k)).map(k => [k, t.status[k]]),
+    }
+  }, [kegs, t])
+
+  const statusFilter = rules.find(r => r.field === 'status' && r.value)?.value ?? null
+  const setRule = (id, patch) => setRules(rs => rs.map(r => r.id === id ? { ...r, ...patch } : r))
+  const addRule = () => {
+    const free = SEARCH_FIELDS.find(f => !rules.some(r => r.field === f))
+    if (free) setRules(rs => [...rs, newRule(free)])
+  }
+  const removeRule = id => setRules(rs => rs.length > 1 ? rs.filter(r => r.id !== id) : [newRule('keg_id')])
+  // Status cells in the ticket set (or clear) the status filter.
+  const pickStatus = key => setRules(rs => {
+    const at = rs.findIndex(r => r.field === 'status')
+    if (at >= 0) return rs.map((r, i) => i === at ? { ...r, value: key ?? '' } : r)
+    if (!key) return rs
+    const blank = rs.length === 1 && !rs[0].value
+    return blank ? [{ ...rs[0], field: 'status', value: key }] : [...rs, { ...newRule('status'), value: key }]
+  })
+
+  const filtered = !!(rules.some(r => r.value.trim()) || dateRange.start || dateRange.end)
+  const clearFilters = () => { setRules([newRule('keg_id')]); setDateRange({ start: '', end: '' }) }
 
   const saveKeg = async () => {
     if (!bulkEdit && !String(currentKeg.keg_id).trim()) { setFormError(t.dlg.needId); return }
@@ -166,26 +201,45 @@ export default function KegTracker({ addRequest = 0 }) {
         title={t.tracker.byStatus}
         meta={loading ? t.loading : `${t.tracker.meta(kegs.length)} · ${t.tracker.filterHint}`}
         active={statusFilter}
-        onPick={setStatusFilter}
+        onPick={pickStatus}
         action={<button type="button" className="btn signal" onClick={openAdd}>{Icon.plus}{t.tracker.add}</button>}
       />
 
       <div className="filters">
         <h2 className="board-h">{t.tracker.heading} <small>{t.tracker.showing(visible.length, kegs.length)}</small></h2>
         {narrow && (
-          <button type="button" className="btn f-toggle" aria-expanded={showFilters} aria-pressed={showFilters} onClick={() => setShowFilters(v => !v)}>{t.tracker.filters}</button>
+          <button type="button" className="btn f-toggle" aria-expanded={showFilters} aria-pressed={showFilters} onClick={() => setShowFilters(v => !v)}>{t.tracker.dates}</button>
         )}
-        {(!narrow || showFilters) && <label className="field f-by">
-          <span>{t.tracker.searchBy}</span>
-          <select className="input" value={searchCategory} onChange={e => setSearchCategory(e.target.value)}>
-            {SEARCH_FIELDS.map(f => <option key={f} value={f}>{t.fields[f]}</option>)}
-          </select>
-        </label>}
-        <label className="field f-search">
-          <span>{t.tracker.search}</span>
-          <input className="input" type="search" value={searchTerm} placeholder={t.tracker.searchPh(t.fields[searchCategory])}
-            onChange={e => setSearchTerm(e.target.value)} />
-        </label>
+        <div className="rules">
+          {rules.map((r, i) => (
+            <div className="rule" key={r.id}>
+              <label className="field f-by">
+                <span>{t.tracker.filterN(i + 1)}</span>
+                <select className="input" value={r.field} onChange={e => setRule(r.id, { field: e.target.value, value: '' })}>
+                  {SEARCH_FIELDS.filter(f => f === r.field || !rules.some(o => o.field === f)).map(f => <option key={f} value={f}>{t.fields[f]}</option>)}
+                </select>
+              </label>
+              <label className="field f-search">
+                <span>{t.fields[r.field]}</span>
+                {PICK_FIELDS.includes(r.field) ? (
+                  <select className="input" value={r.value} onChange={e => setRule(r.id, { value: e.target.value })}>
+                    <option value="">{t.tracker.any}</option>
+                    {choices[r.field].map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+                  </select>
+                ) : (
+                  <input className="input" type="search" value={r.value} placeholder={t.tracker.searchPh(t.fields[r.field])}
+                    onChange={e => setRule(r.id, { value: e.target.value })} />
+                )}
+              </label>
+              {(rules.length > 1 || r.value) && (
+                <button type="button" className="btn rule-x" aria-label={t.tracker.removeFilter} title={t.tracker.removeFilter} onClick={() => removeRule(r.id)}>{Icon.x}</button>
+              )}
+            </div>
+          ))}
+          {rules.length < SEARCH_FIELDS.length && (
+            <button type="button" className="btn rule-add" onClick={addRule}>{Icon.plus}{t.tracker.addFilter}</button>
+          )}
+        </div>
         {(!narrow || showFilters) && <>
         <label className="field f-date">
           <span>{t.tracker.from}</span>
@@ -258,7 +312,7 @@ export default function KegTracker({ addRequest = 0 }) {
                   <th>{t.fields.invoice_number}</th>
                   <th>{t.tracker.cols.lastChange}</th>
                   <th>{t.tracker.cols.changed}</th>
-                  <th className="num"><span className="sr">{t.tracker.cols.actions}</span></th>
+                  <th className="num act-col"><span className="sr">{t.tracker.cols.actions}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -276,7 +330,7 @@ export default function KegTracker({ addRequest = 0 }) {
                       <td>{keg.invoice_number || <span className="muted">—</span>}</td>
                       <td className="small">{fmtStamp(keg.last_change_date, lang)}</td>
                       <td className="small">{fmtChanged(keg.field_changed, t)}</td>
-                      <td>
+                      <td className="act-col">
                         <div className="acts">
                           <button type="button" className="btn sm" onClick={() => openEdit(keg)}>{t.tracker.edit}</button>
                         </div>

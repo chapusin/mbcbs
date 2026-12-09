@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>C · Tablero · Barriles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&amp;family=Archivo:wght@500;600;700&amp;family=Bebas+Neue&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#D3D8DD}
+a{color:#1C1F24}a:hover{color:#4F555D}
+::selection{background:#E9C46A;color:#1C1F24}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-variant-numeric:tabular-nums}
+.t th{text-align:left;font:700 11px 'Archivo Narrow',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#4F555D;padding:10px 14px;border-bottom:2px solid #262B31;background:#FAFAF7}
+.t td{padding:10px 14px;border-bottom:1px solid #D3D8DD;font:500 14px/1.4 Archivo,sans-serif;color:#1C1F24;background:#FAFAF7;white-space:nowrap;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tr.p td{background:#F3E7C4}
+</style>
+</helmet>
+<div style="font-family: Archivo, sans-serif; color: #1C1F24; min-height: 1080px; background-color: #D3D8DD; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 1px, transparent 1px 3px)">
+  <header style="background: #262B31; color: #E7EAED">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 58px; display: flex; align-items: center; gap: 28px">
+      <span style="font: 400 25px/1 'Bebas Neue', sans-serif; letter-spacing: .06em; color: #fff; display: flex; align-items: center; gap: 10px; white-space: nowrap">
+        <svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="#E7EAED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/><path d="M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3"/></svg>
+        Madueño <span style="width: 6px; height: 6px; border-radius: 50%; background: #E9C46A"></span> Registro</span>
+      <nav style="display: flex; gap: 2px; height: 58px; margin-right: auto">
+        <a href="#" style="display: flex; align-items: center; padding: 0 14px; color: #fff; font: 600 14px Archivo, sans-serif; text-decoration: none; box-shadow: inset 0 -3px 0 #E9C46A">Barriles</a>
+        <a href="#" style="display: flex; align-items: center; padding: 0 14px; color: #A7AFB8; font: 600 14px Archivo, sans-serif; text-decoration: none">Inventario</a>
+      </nav>
+      <button style="height: 34px; padding: 0 12px; border: 1px solid #4A515A; border-radius: 3px; background: #343A42; color: #E7EAED; font: 600 13px Archivo, sans-serif">ES · EN</button>
+      <button style="height: 34px; padding: 0 12px; border: 1px solid #4A515A; border-radius: 3px; background: #343A42; color: #E7EAED; font: 600 13px Archivo, sans-serif">Salir</button>
+    </div>
+  </header>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 24px">
+    <section aria-label="Barriles por estado" style="background: #262B31; color: #E7EAED; border-radius: 3px">
+      <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #4A515A; flex-wrap: wrap">
+        <h2 style="margin: 0; font: 400 24px/1 'Bebas Neue', sans-serif; letter-spacing: .05em; color: #E9C46A">Barriles por estado</h2>
+        <span style="font-size: 13px; color: #A7AFB8">83 barriles y latas · hoy 10:42 · datos de ejemplo</span>
+        <button style="margin-left: auto; height: 40px; padding: 0 16px; border: 1px solid #D9AE45; border-radius: 3px; background: #E9C46A; color: #1C1F24; font: 700 14px Archivo, sans-serif">+ Registrar barril</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+        <button style="text-align: left; padding: 14px 18px; border: 0; border-right: 1px solid #4A515A; background: transparent; color: #E7EAED; display: flex; flex-direction: column; gap: 6px">
+          <span style="font: 400 38px/.9 'Bebas Neue', sans-serif; color: #fff">14</span><span style="font: 700 12px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #A7AFB8">Limpio · En stock</span></button>
+        <button style="text-align: left; padding: 14px 18px; border: 0; border-right: 1px solid #4A515A; background: transparent; color: #E7EAED; display: flex; flex-direction: column; gap: 6px">
+          <span style="font: 400 38px/.9 'Bebas Neue', sans-serif; color: #fff">23</span><span style="font: 700 12px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #A7AFB8">Lleno · En stock</span></button>
+        <button style="text-align: left; padding: 14px 18px; border: 0; border-right: 1px solid #4A515A; background: transparent; color: #E7EAED; display: flex; flex-direction: column; gap: 6px">
+          <span style="font: 400 38px/.9 'Bebas Neue', sans-serif; color: #fff">31</span><span style="font: 700 12px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #A7AFB8">Lleno · Entregado</span></button>
+        <button style="text-align: left; padding: 14px 18px; border: 0; border-right: 1px solid #4A515A; background: transparent; color: #E7EAED; display: flex; flex-direction: column; gap: 6px">
+          <span style="font: 400 38px/.9 'Bebas Neue', sans-serif; color: #F08A7E">9</span><span style="font: 700 12px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #A7AFB8">Sucio · En stock</span></button>
+        <button style="text-align: left; padding: 14px 18px; border: 0; background: transparent; color: #E7EAED; display: flex; flex-direction: column; gap: 6px">
+          <span style="font: 400 38px/.9 'Bebas Neue', sans-serif; color: #F08A7E">6</span><span style="font: 700 12px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #A7AFB8">Sucio · Remoto</span></button>
+      </div>
+    </section>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+      <h2 style="margin: 0 auto 0 0; font: 400 30px/1 'Bebas Neue', sans-serif; letter-spacing: .05em; color: #262B31; align-self: center">Barriles <span style="font: 500 13px Archivo, sans-serif; letter-spacing: 0; color: #4F555D">Todos los estados · 83</span></h2>
+      <select aria-label="Buscar por" style="height: 42px; padding: 0 10px; border: 1px solid #A9B0B8; border-radius: 3px; background: #fff; font: 500 15px Archivo, sans-serif; color: #1C1F24"><option>ID de barril</option></select>
+      <input aria-label="Buscar" placeholder="Buscar MB-01…" style="height: 42px; width: 260px; padding: 0 10px; border: 1px solid #A9B0B8; border-radius: 3px; background: #fff; font: 500 15px Archivo, sans-serif; color: #1C1F24">
+      <input aria-label="Desde" value="01/11/2026" style="height: 42px; width: 120px; padding: 0 10px; border: 1px solid #A9B0B8; border-radius: 3px; background: #fff; font: 500 15px Archivo, sans-serif; color: #1C1F24">
+      <input aria-label="Hasta" value="09/12/2026" style="height: 42px; width: 120px; padding: 0 10px; border: 1px solid #A9B0B8; border-radius: 3px; background: #fff; font: 500 15px Archivo, sans-serif; color: #1C1F24">
+      <button style="height: 42px; padding: 0 14px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 14px Archivo, sans-serif; color: #1C1F24">Limpiar</button>
+    </div>
+
+    <div style="background: #FAFAF7; border: 1px solid #C2C8CE; border-radius: 3px; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: #262B31; color: #E7EAED; flex-wrap: wrap">
+        <span style="font: 400 20px/1 'Bebas Neue', sans-serif; letter-spacing: .04em; color: #fff">3 seleccionados</span>
+        <span style="font-size: 13px; color: #A7AFB8">MB-0101, MB-0131, MB-0152</span>
+        <button style="margin-left: auto; height: 34px; padding: 0 14px; border: 1px solid #D9AE45; border-radius: 3px; background: #E9C46A; color: #1C1F24; font: 700 13px Archivo, sans-serif">Editar en lote</button>
+        <button style="height: 34px; padding: 0 12px; border: 1px solid #4A515A; border-radius: 3px; background: transparent; color: #E7EAED; font: 700 13px Archivo, sans-serif">Quitar selección</button>
+      </div>
+      <div style="overflow-x: auto">
+        <table class="t">
+          <thead><tr>
+            <th scope="col" style="width: 4%"><br></th>
+            <th scope="col" style="width: 12%">Barril</th>
+            <th scope="col" style="width: 16%">Estado</th>
+            <th scope="col" style="width: 17%">Ubicación</th>
+            <th scope="col" style="width: 9%">Tamaño</th>
+            <th scope="col" style="width: 10%">Fecha</th>
+            <th scope="col" style="width: 13%">Lote</th>
+            <th scope="col" style="width: 9%">Factura</th>
+            <th scope="col" style="width: 10%; text-align: right"><br></th>
+          </tr></thead>
+          <tbody>
+            <tr class="p"><td><input type="checkbox" checked aria-label="Seleccionar MB-0101" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #F3E7C4"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0101</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #A9B0B8; background: #EFE2BD">Lleno · En stock</span></td><td>Cervecería</td><td>20 L</td><td>04/12/2026</td><td>IPA2412-03</td><td style="color: #4F555D">—</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr class="p"><td><input type="checkbox" checked aria-label="Seleccionar MB-0131" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #F3E7C4"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0131</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #A9B0B8; background: #EFE2BD">Lleno · En stock</span></td><td>Cervecería</td><td>30 L</td><td>05/12/2026</td><td>PIL2412-01</td><td style="color: #4F555D">—</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr class="p"><td><input type="checkbox" checked aria-label="Seleccionar MB-0152" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #F3E7C4"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0152</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #A9B0B8; background: #EFE2BD">Lleno · En stock</span></td><td>Cervecería</td><td>60 L</td><td>06/12/2026</td><td>IPA2412-03</td><td style="color: #4F555D">—</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr><td><input type="checkbox" aria-label="Seleccionar MB-0102" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #FAFAF7"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0102</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #262B31; color: #262B31">Lleno · Entregado</span></td><td>Cacho</td><td>20 L</td><td>01/12/2026</td><td>LAG2411-07</td><td>F-1188</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr><td><input type="checkbox" aria-label="Seleccionar MB-0107" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #FAFAF7"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0107</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px dashed #B3261A; color: #B3261A">Sucio · Remoto</span></td><td>La Terraza (cliente)</td><td>30 L</td><td>22/11/2026</td><td>STO2411-02</td><td>F-1162</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr><td><input type="checkbox" aria-label="Seleccionar MB-0113" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #FAFAF7"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0113</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #2E6B45; color: #2E6B45">Limpio · En stock</span></td><td>Cervecería</td><td>30 L</td><td>06/12/2026</td><td style="color: #4F555D">—</td><td style="color: #4F555D">—</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr><td><input type="checkbox" aria-label="Seleccionar MB-0124" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #FAFAF7"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">MB-0124</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #B3261A; color: #B3261A">Sucio · En stock</span></td><td>Cervecería</td><td>20 L</td><td>07/12/2026</td><td>LAG2411-07</td><td style="color: #4F555D">—</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+            <tr><td><input type="checkbox" aria-label="Seleccionar LT-016" style="width: 18px; height: 18px; accent-color: #262B31"></td><th scope="row" style="text-align: left; padding: 10px 14px; border-bottom: 1px solid #D3D8DD; background: #FAFAF7"><span style="display: inline-block; padding: 4px 10px 3px 12px; background: #EFE2BD; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px 'Archivo Narrow', sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #CDB97F">LT-016</span></th><td><span style="font: 700 11px 'Archivo Narrow', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid #A9B0B8; background: #EFE2BD">Lleno · En stock</span></td><td>Cervecería</td><td>Lata 16 oz · 96</td><td>05/12/2026</td><td>PIL2412-01</td><td style="color: #4F555D">—</td><td style="text-align: right"><button style="height: 32px; padding: 0 10px; border: 1px solid #C2C8CE; border-radius: 3px; background: #FAFAF7; font: 700 13px Archivo, sans-serif">Editar</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

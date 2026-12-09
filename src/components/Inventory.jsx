@@ -1,288 +1,158 @@
 import React, { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
-import StatusBadge from './StatusBadge'
+import { useLang, statusKey, isCan, fmtDate, fmtStamp } from '../i18n'
+import { StatusCounts, StatusPill, Icon, useNarrow } from './ui'
 
-// Extract beer name from batch_number prefix (letters only)
-// e.g. "CONIFERO00263012926" -> "CONIFERO"
+// Beer name is the batch number's letter prefix: "CONIFERO00263012926" → "CONIFERO"
 const extractBeer = (batch_number = '') => {
   const match = batch_number.match(/^([A-Z]+)/)
   return match ? match[1] : null
 }
 
-// Check if a status string means "Full & In Stock" regardless of exact formatting
-// Handles: "Full/In Stock", "Full | In stock", "Full/in stock", etc.
-const isFullInStock = (status = '') => {
-  const s = status.toLowerCase().replace(/[^a-z]/g, '')
-  return s.includes('full') && s.includes('instock') && !s.includes('deliver') && !s.includes('remote')
-}
+const isFullInStock = (status = '') => statusKey(status) === 'full'
 
 export default function Inventory() {
+  const { t, lang } = useLang()
+  const narrow = useNarrow()
   const [kegs, setKegs]       = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => { fetchKegs() }, [])
 
   const fetchKegs = async () => {
     setLoading(true)
-    const { data, error } = await supabase
-      .from('kegs')
-      .select('*')
-      .order('keg_id', { ascending: true })
-    if (error) console.error(error)
+    setLoadError(false)
+    const { data, error } = await supabase.from('kegs').select('*').order('keg_id', { ascending: true })
+    if (error) { console.error(error); setLoadError(true) }
     else setKegs(data || [])
     setLoading(false)
   }
 
-  // ── Status summary: dynamic — counts every status that exists in DB ──
-  const statusCounts = kegs.reduce((acc, keg) => {
-    const s = keg.status || 'Unknown'
-    acc[s] = (acc[s] || 0) + 1
-    return acc
-  }, {})
-  // Sort by count descending
-  const statusSummary = Object.entries(statusCounts)
-    .sort((a, b) => b[1] - a[1])
-    .map(([status, count]) => ({ status, count }))
-
-  // ── Beer x Size breakdown — ONLY Full/In Stock kegs, exclude cans ──
-  const CAN_SIZES = ['CAN12', 'CAN16']
-  const fullInStockKegs = kegs.filter(k => isFullInStock(k.status || '') && !CAN_SIZES.includes(k.size))
-
-  const allSizes = [...new Set(fullInStockKegs.map(k => k.size).filter(Boolean))].sort()
+  // Full and in stock kegs (cans excluded), by beer × size
+  const fullInStockKegs = kegs.filter(k => isFullInStock(k.status || '') && !isCan(k.size))
+  const allSizes = [...new Set(fullInStockKegs.map(k => k.size).filter(Boolean))].sort((a, b) => (parseInt(a) || 999) - (parseInt(b) || 999))
   const allBeers = [...new Set(fullInStockKegs.map(k => extractBeer(k.batch_number || '')).filter(Boolean))].sort()
-
   const beerSizeMap = {}
   fullInStockKegs.forEach(keg => {
     const beer = extractBeer(keg.batch_number || '')
-    const size = keg.size
-    if (!beer || !size) return
-    if (!beerSizeMap[beer]) beerSizeMap[beer] = {}
-    beerSizeMap[beer][size] = (beerSizeMap[beer][size] || 0) + 1
+    if (!beer || !keg.size) return
+    beerSizeMap[beer] = beerSizeMap[beer] || {}
+    beerSizeMap[beer][keg.size] = (beerSizeMap[beer][keg.size] || 0) + 1
   })
 
-  // ── Cans In Stock — Full/In Stock with CAN12 or CAN16 ────────
-  const cansInStock = kegs.filter(k => isFullInStock(k.status || '') && CAN_SIZES.includes(k.size))
-
-  // ── Styles ────────────────────────────────────────────────────
-  const s = {
-    card: {
-      background: 'var(--dark-2)',
-      border: '1px solid var(--dark-3)',
-      borderRadius: 12,
-      padding: 24,
-    },
-    th: {
-      padding: '12px 16px', textAlign: 'left', fontSize: 11,
-      fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase',
-      letterSpacing: '0.08em', borderBottom: '1px solid var(--dark-3)',
-      whiteSpace: 'nowrap'
-    },
-    thNum: {
-      padding: '12px 16px', textAlign: 'center', fontSize: 11,
-      fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase',
-      letterSpacing: '0.08em', borderBottom: '1px solid var(--dark-3)',
-      whiteSpace: 'nowrap'
-    },
-    td: {
-      padding: '13px 16px', fontSize: 14, color: 'var(--light)',
-      borderBottom: '1px solid rgba(68,64,60,0.4)',
-    },
-    tdNum: {
-      padding: '13px 16px', fontSize: 14, color: 'var(--light)',
-      borderBottom: '1px solid rgba(68,64,60,0.4)',
-      textAlign: 'center',
-    },
-  }
+  const cansInStock = kegs.filter(k => isFullInStock(k.status || '') && isCan(k.size))
 
   return (
     <div>
-      {/* Section Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="font-display text-4xl" style={{ color: 'var(--light)', lineHeight: 1 }}>INVENTORY</h2>
-          <p style={{ color: 'var(--muted)', fontSize: 14, marginTop: 4 }}>
-            Read-only · {kegs.length} keg{kegs.length !== 1 ? 's' : ''} total
-          </p>
-        </div>
-        <button
-          onClick={fetchKegs}
-          style={{
-            padding: '9px 18px', borderRadius: 7, border: '1px solid var(--dark-3)',
-            background: 'transparent', color: 'var(--muted)', cursor: 'pointer',
-            fontFamily: 'DM Sans, sans-serif', fontWeight: 500, fontSize: 14
-          }}
-        >
-          ↻ Refresh
-        </button>
+      <div className="inv-head">
+        <h2 className="board-h">{t.inv.heading} <small>{t.inv.readOnly(kegs.length)}</small></h2>
+        <button type="button" className="btn" onClick={fetchKegs} disabled={loading}>{Icon.refresh}{t.inv.refresh}</button>
       </div>
 
-      {/* ── Status Summary Cards ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 24 }}>
-        {loading ? (
-          <div style={{ gridColumn: '1/-1', color: 'var(--muted)', fontSize: 14 }}>Loading…</div>
-        ) : statusSummary.map(({ status, count }) => (
-          <div key={status} style={{ ...s.card, padding: '16px 20px' }}>
-            <div style={{
-              fontSize: 36, fontWeight: 700, color: 'var(--amber)',
-              fontFamily: 'Bebas Neue, sans-serif', lineHeight: 1, marginBottom: 8
-            }}>
-              {count}
-            </div>
-            <StatusBadge status={status} />
-          </div>
-        ))}
-      </div>
+      <StatusCounts kegs={kegs} title={t.tracker.byStatus} meta={loading ? t.loading : t.tracker.meta(kegs.length)} />
 
-      {/* ── Beer × Size Breakdown ── */}
-      <div style={{ ...s.card, padding: 0, overflow: 'hidden' }}>
-        {/* Table header */}
-        <div style={{
-          padding: '16px 20px', borderBottom: '1px solid var(--dark-3)',
-          background: 'var(--dark-3)',
-          display: 'flex', alignItems: 'baseline', gap: 12
-        }}>
-          <h3 className="font-display text-2xl" style={{ color: 'var(--amber)', lineHeight: 1 }}>
-            FULL KEGS IN STOCK
-          </h3>
-          <span style={{ color: 'var(--muted)', fontSize: 13 }}>
-            {fullInStockKegs.length} keg{fullInStockKegs.length !== 1 ? 's' : ''}
-          </span>
+      {loadError && (
+        <div className="ledger-wrap" style={{ marginBottom: 24 }}>
+          <div className="ledger-empty">{t.tracker.loadFail}<button type="button" className="btn" onClick={fetchKegs}>{Icon.refresh}{t.tracker.retry}</button></div>
         </div>
+      )}
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ background: 'rgba(28,25,23,0.6)' }}>
-                <th style={s.th}>Beer</th>
-                {allSizes.map(size => (
-                  <th key={size} style={s.thNum}>{size}</th>
-                ))}
-                <th style={s.thNum}>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={allSizes.length + 2} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>
-                    Loading…
-                  </td>
-                </tr>
-              ) : allBeers.length === 0 ? (
-                <tr>
-                  <td colSpan={allSizes.length + 2} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>
-                    No data found
-                  </td>
-                </tr>
-              ) : allBeers.map((beer, i) => {
-                const row = beerSizeMap[beer] || {}
-                const total = allSizes.reduce((sum, size) => sum + (row[size] || 0), 0)
-                return (
-                  <tr key={beer} className="keg-row">
-                    <td style={{ ...s.td, fontWeight: 600, color: 'var(--amber)' }}>{beer}</td>
-                    {allSizes.map(size => (
-                      <td key={size} style={{
-                        ...s.tdNum,
-                        color: (row[size] || 0) === 0 ? 'var(--dark-3)' : 'var(--light)',
-                        fontWeight: (row[size] || 0) > 0 ? 600 : 400,
-                      }}>
-                        {row[size] || 0}
-                      </td>
-                    ))}
-                    <td style={{
-                      ...s.tdNum,
-                      fontWeight: 700,
-                      color: 'var(--amber)',
-                      borderLeft: '1px solid var(--dark-3)'
-                    }}>
-                      {total}
-                    </td>
+      <section className="inv-section">
+        <h2 className="board-h">{t.inv.fullTitle} <small>{t.inv.fullMeta(fullInStockKegs.length)}</small></h2>
+        <div className="ledger-wrap">
+          {loading ? <div className="ledger-empty">{t.loading}</div>
+          : allBeers.length === 0 ? <div className="ledger-empty">{t.inv.noFull}</div>
+          : (
+            <div className="ledger-scroll">
+              <table className="ledger">
+                <thead>
+                  <tr>
+                    <th>{t.inv.beer}</th>
+                    {allSizes.map(size => <th key={size} className="num">{t.size(size)}</th>)}
+                    <th className="num">{t.inv.total}</th>
                   </tr>
-                )
-              })}
-
-              {/* Totals row */}
-              {!loading && allBeers.length > 0 && (
-                <tr style={{ background: 'var(--dark-3)' }}>
-                  <td style={{ ...s.td, fontWeight: 700, color: 'var(--muted)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Total
-                  </td>
-                  {allSizes.map(size => {
-                    const colTotal = fullInStockKegs.filter(k => k.size === size).length
+                </thead>
+                <tbody>
+                  {allBeers.map(beer => {
+                    const row = beerSizeMap[beer] || {}
+                    const total = allSizes.reduce((sum, size) => sum + (row[size] || 0), 0)
                     return (
-                      <td key={size} style={{ ...s.tdNum, fontWeight: 700, color: 'var(--light)' }}>
-                        {colTotal}
-                      </td>
+                      <tr key={beer}>
+                        <td className="name">{beer}</td>
+                        {allSizes.map(size => (
+                          <td key={size} className={`num ${(row[size] || 0) === 0 ? 'zero' : ''}`} style={{ fontWeight: row[size] ? 700 : 500 }}>{row[size] || 0}</td>
+                        ))}
+                        <td className="num total">{total}</td>
+                      </tr>
                     )
                   })}
-                  <td style={{ ...s.tdNum, fontWeight: 700, color: 'var(--amber)', borderLeft: '1px solid var(--dark-3)' }}>
-                    {fullInStockKegs.filter(k => k.size).length}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>{t.inv.total}</td>
+                    {allSizes.map(size => <td key={size} className="num">{fullInStockKegs.filter(k => k.size === size).length}</td>)}
+                    <td className="num total">{fullInStockKegs.filter(k => k.size).length}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
         </div>
-      </div>
-      {/* ── Cans In Stock ── */}
-      <div style={{ ...s.card, padding: 0, overflow: 'hidden', marginTop: 24 }}>
-        <div style={{
-          padding: '16px 20px', borderBottom: '1px solid var(--dark-3)',
-          background: 'var(--dark-3)',
-          display: 'flex', alignItems: 'baseline', gap: 12
-        }}>
-          <h3 className="font-display text-2xl" style={{ color: '#A5B4FC', lineHeight: 1 }}>
-            CANS IN STOCK
-          </h3>
-          <span style={{ color: 'var(--muted)', fontSize: 13 }}>
-            {cansInStock.length} entr{cansInStock.length !== 1 ? 'ies' : 'y'}
-          </span>
-        </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ background: 'rgba(28,25,23,0.6)' }}>
-                <th style={s.th}>Keg ID</th>
-                <th style={s.th}>Location</th>
-                <th style={s.th}>Size</th>
-                <th style={s.th}>Status</th>
-                <th style={s.th}>Keg/Can Date</th>
-                <th style={s.th}>Last Change</th>
-                <th style={s.th}>Field Changed</th>
-                <th style={s.th}>Batch Name</th>
-                <th style={s.th}>Invoice #</th>
-                <th style={{ ...s.thNum }}>Can Count</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={10} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>Loading…</td></tr>
-              ) : cansInStock.length === 0 ? (
-                <tr><td colSpan={10} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>No cans in stock</td></tr>
-              ) : cansInStock.map((keg) => (
-                <tr key={keg.id} className="keg-row">
-                  <td style={{ ...s.td, fontWeight: 600, color: '#A5B4FC' }}>{keg.keg_id}</td>
-                  <td style={s.td}>{keg.location || '—'}</td>
-                  <td style={s.td}>
-                    <span style={{
-                      display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 12, fontWeight: 600,
-                      background: 'rgba(99,102,241,0.15)', color: '#A5B4FC', border: '1px solid rgba(99,102,241,0.3)'
-                    }}>{keg.size}</span>
-                  </td>
-                  <td style={s.td}><StatusBadge status={keg.status} /></td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.date || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.last_change_date ? new Date(keg.last_change_date).toLocaleString() : '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.field_changed || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--amber)', fontWeight: 600 }}>{keg.batch_number || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
-                  <td style={{ ...s.tdNum, fontWeight: 700, color: keg.can_count != null ? 'var(--light)' : 'var(--dark-3)' }}>
-                    {keg.can_count != null ? keg.can_count : '—'}
-                  </td>
-                </tr>
+      </section>
+
+      <section className="inv-section">
+        <h2 className="board-h">{t.inv.cansTitle} <small>{t.inv.cansMeta(cansInStock.length)}</small></h2>
+        <div className="ledger-wrap">
+          {loading ? <div className="ledger-empty">{t.loading}</div>
+          : cansInStock.length === 0 ? <div className="ledger-empty">{t.inv.noCans}</div>
+          : narrow ? (
+            <div className="ccards" style={{ padding: 10 }}>
+              {cansInStock.map(keg => (
+                <div key={keg.id} className="ccard">
+                  <div className="kid">{keg.keg_id} · {t.size(keg.size)}</div>
+                  <div className="n">{keg.can_count != null ? keg.can_count : '—'}<small>{t.fields.can_count}</small></div>
+                  <div className="batch">{keg.batch_number || '—'}</div>
+                  <div className="meta">{keg.location || '—'} · {fmtDate(keg.date, lang)} <StatusPill status={keg.status} /></div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          ) : (
+            <div className="ledger-scroll">
+              <table className="ledger">
+                <thead>
+                  <tr>
+                    <th>{t.fields.keg_id}</th>
+                    <th>{t.fields.batch_number}</th>
+                    <th>{t.fields.size}</th>
+                    <th className="num">{t.fields.can_count}</th>
+                    <th>{t.fields.location}</th>
+                    <th>{t.fields.status}</th>
+                    <th>{t.fields.date}</th>
+                    <th>{t.fields.invoice_number}</th>
+                    <th>{t.tracker.cols.lastChange}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cansInStock.map(keg => (
+                    <tr key={keg.id}>
+                      <td><span className="ktag can">{keg.keg_id}</span></td>
+                      <td className="name">{keg.batch_number || '—'}</td>
+                      <td>{t.size(keg.size)}</td>
+                      <td className="num total">{keg.can_count != null ? keg.can_count : '—'}</td>
+                      <td>{keg.location || <span className="muted">—</span>}</td>
+                      <td><StatusPill status={keg.status} /></td>
+                      <td>{fmtDate(keg.date, lang)}</td>
+                      <td>{keg.invoice_number || <span className="muted">—</span>}</td>
+                      <td className="small">{fmtStamp(keg.last_change_date, lang)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

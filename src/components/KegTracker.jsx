@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react'
-import ReactDOM from 'react-dom'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { supabase } from '../supabaseClient'
-import StatusBadge from './StatusBadge'
+import { useLang, statusKey, isCan, fmtDate, fmtStamp, fmtChanged } from '../i18n'
+import { StatusPill, StatusCounts, Dialog, Toast, useToast, useNarrow, Icon } from './ui'
 
+// Stored values: keep these exact strings, the Tap Dashboard and reports read them.
 const STATUS_OPTIONS = [
   'Clean | In stock',
   'Full | In stock',
@@ -13,108 +14,109 @@ const STATUS_OPTIONS = [
 
 const SIZE_OPTIONS = ['20L', '30L', '50L', '60L', 'PET20', 'CAN12', 'CAN16']
 
-const SEARCH_FIELDS = [
-  { value: 'keg_id',         label: 'Keg ID' },
-  { value: 'location',       label: 'Location' },
-  { value: 'status',         label: 'Status' },
-  { value: 'date',           label: 'Date' },
-  { value: 'size',           label: 'Size' },
-  { value: 'batch_number',   label: 'Batch Number' },
-  { value: 'invoice_number', label: 'Invoice Number' },
-]
+const SEARCH_FIELDS = ['keg_id', 'location', 'status', 'size', 'batch_number', 'invoice_number']
+
+const TRACKED_FIELDS = ['status', 'location', 'size', 'date', 'batch_number', 'invoice_number', 'can_count']
 
 const EMPTY_ENTRY = {
   keg_id: '', location: '', status: 'Clean | In stock',
   date: '', size: '20L', batch_number: '', invoice_number: '', can_count: ''
 }
 
-const isCan = (size = '') => size === 'CAN12' || size === 'CAN16'
-
-export default function KegTracker() {
+export default function KegTracker({ addRequest = 0 }) {
+  const { t, lang } = useLang()
+  const narrow = useNarrow()
   const [kegs, setKegs]                     = useState([])
   const [loading, setLoading]               = useState(true)
+  const [loadError, setLoadError]           = useState(false)
   const [searchTerm, setSearchTerm]         = useState('')
   const [searchCategory, setSearchCategory] = useState('keg_id')
   const [dateRange, setDateRange]           = useState({ start: '', end: '' })
+  const [statusFilter, setStatusFilter]     = useState(null)
   const [showModal, setShowModal]           = useState(false)
   const [selectedKegs, setSelectedKegs]     = useState([])
   const [bulkEdit, setBulkEdit]             = useState(false)
-  const [bulkChanges, setBulkChanges]       = useState({}) // tracks which fields were touched
+  const [bulkChanges, setBulkChanges]       = useState({}) // which fields were touched in bulk edit
   const [currentKeg, setCurrentKeg]         = useState(EMPTY_ENTRY)
+  const [formError, setFormError]           = useState(null)
   const [saving, setSaving]                 = useState(false)
-  const [toast, setToast]                   = useState(null)
+  const [toDelete, setToDelete]             = useState(null)
+  const [showFilters, setShowFilters]       = useState(false)
+  const [toast, showToast]                  = useToast()
 
-  useEffect(() => { fetchKegs() }, [])
-
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type })
-    setTimeout(() => setToast(null), 3000)
-  }
-
-  const fetchKegs = async () => {
+  const fetchKegs = useCallback(async () => {
     setLoading(true)
-    let query = supabase.from('kegs').select('*').order('keg_id', { ascending: true })
-    if (searchTerm) {
-      if (searchCategory === 'date') {
-        if (dateRange.start && dateRange.end)
-          query = query.gte('date', dateRange.start).lte('date', dateRange.end)
-      } else {
-        query = query.ilike(searchCategory, `%${searchTerm}%`)
-      }
-    }
-    const { data, error } = await query
-    if (error) { console.error(error); showToast('Failed to load entries', 'error') }
-    else setKegs(data)
+    setLoadError(false)
+    const { data, error } = await supabase.from('kegs').select('*').order('keg_id', { ascending: true })
+    if (error) { console.error(error); setLoadError(true) }
+    else setKegs(data || [])
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => { fetchKegs() }, [fetchKegs])
+
+  // Phone nav "+ Registrar"
+  useEffect(() => { if (addRequest > 0) openAdd() }, [addRequest]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Filters run on the loaded list: same matches as the old ilike / date-range queries.
+  const visible = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase()
+    return kegs.filter(k => {
+      if (statusFilter && statusKey(k.status) !== statusFilter) return false
+      if (term && !String(k[searchCategory] ?? '').toLowerCase().includes(term)) return false
+      if (dateRange.start && (!k.date || k.date < dateRange.start)) return false
+      if (dateRange.end && (!k.date || k.date > dateRange.end)) return false
+      return true
+    })
+  }, [kegs, statusFilter, searchTerm, searchCategory, dateRange])
+
+  const filtered = !!(statusFilter || searchTerm || dateRange.start || dateRange.end)
+  const clearFilters = () => { setSearchTerm(''); setDateRange({ start: '', end: '' }); setStatusFilter(null) }
 
   const saveKeg = async () => {
+    if (!bulkEdit && !String(currentKeg.keg_id).trim()) { setFormError(t.dlg.needId); return }
     setSaving(true)
     const now = new Date().toISOString()
     if (bulkEdit) {
       // Only update fields the user actually changed
       if (Object.keys(bulkChanges).length === 0) {
-        showToast('No fields were changed', 'error')
+        showToast(t.toast.noChanges, 'error')
         setSaving(false)
         return
       }
-      // If can_count is in changes, parse it
       const payload = { ...bulkChanges }
       if ('can_count' in payload) {
         payload.can_count = payload.can_count !== '' ? parseInt(payload.can_count) : null
       }
-      // Check which fields changed — add audit fields
-      const trackedFields = ['status', 'location', 'size', 'date', 'batch_number', 'invoice_number', 'can_count']
-      const changedTracked = trackedFields.filter(f => f in payload)
+      const changedTracked = TRACKED_FIELDS.filter(f => f in payload)
       if (changedTracked.length > 0) {
         payload.last_change_date = now
         payload.field_changed = changedTracked.join(', ')
       }
       for (const id of selectedKegs) {
         const { error } = await supabase.from('kegs').update(payload).eq('id', id)
-        if (error) { console.error(error); showToast('Bulk update failed', 'error'); setSaving(false); return }
+        if (error) { console.error(error); showToast(t.toast.bulkFail, 'error'); setSaving(false); return }
       }
-      showToast(`Updated ${selectedKegs.length} entries`)
+      showToast(t.toast.bulk(selectedKegs.length))
     } else {
-      const payload = { ...currentKeg, can_count: currentKeg.can_count !== '' ? parseInt(currentKeg.can_count) : null }
+      const payload = { ...currentKeg, can_count: currentKeg.can_count !== '' && currentKeg.can_count != null ? parseInt(currentKeg.can_count) : null }
       if (currentKeg.id) {
         // Fetch current values to detect what changed
         const { data: existing } = await supabase.from('kegs').select('status, location, size, date, batch_number, invoice_number, can_count').eq('id', currentKeg.id).single()
         if (existing) {
-          const trackedFields = ['status', 'location', 'size', 'date', 'batch_number', 'invoice_number', 'can_count']
-          const changed = trackedFields.filter(f => String(existing[f] ?? '') !== String(payload[f] ?? ''))
+          const changed = TRACKED_FIELDS.filter(f => String(existing[f] ?? '') !== String(payload[f] ?? ''))
           if (changed.length > 0) {
             payload.last_change_date = now
             payload.field_changed = changed.join(', ')
           }
         }
         const { error } = await supabase.from('kegs').update(payload).eq('id', currentKeg.id)
-        if (error) { console.error(error); showToast('Update failed', 'error'); setSaving(false); return }
-        showToast('Entry updated')
+        if (error) { console.error(error); showToast(t.toast.updateFail, 'error'); setSaving(false); return }
+        showToast(t.toast.updated)
       } else {
         const { error } = await supabase.from('kegs').insert([payload])
-        if (error) { console.error(error); showToast('Insert failed', 'error'); setSaving(false); return }
-        showToast('Entry added')
+        if (error) { console.error(error); showToast(t.toast.insertFail, 'error'); setSaving(false); return }
+        showToast(t.toast.added)
       }
     }
     setSaving(false)
@@ -123,303 +125,268 @@ export default function KegTracker() {
     fetchKegs()
   }
 
-  const deleteKeg = async (id) => {
-    if (!confirm('Delete this entry?')) return
-    const { error } = await supabase.from('kegs').delete().eq('id', id)
-    if (error) { showToast('Delete failed', 'error'); return }
-    showToast('Entry deleted')
+  const confirmDelete = async () => {
+    const keg = toDelete
+    setToDelete(null)
+    const { error } = await supabase.from('kegs').delete().eq('id', keg.id)
+    if (error) { showToast(t.toast.deleteFail, 'error'); return }
+    showToast(t.toast.deleted)
+    setSelectedKegs(prev => prev.filter(id => id !== keg.id))
     fetchKegs()
   }
 
-  const toggleSelect  = (id) => setSelectedKegs(prev => prev.includes(id) ? prev.filter(k => k !== id) : [...prev, id])
-  const toggleSelectAll = () => selectedKegs.length === kegs.length ? setSelectedKegs([]) : setSelectedKegs(kegs.map(k => k.id))
+  const toggleSelect = (id) => setSelectedKegs(prev => prev.includes(id) ? prev.filter(k => k !== id) : [...prev, id])
+  const allVisibleSelected = visible.length > 0 && visible.every(k => selectedKegs.includes(k.id))
+  const toggleSelectAll = () => setSelectedKegs(allVisibleSelected ? [] : visible.map(k => k.id))
 
-  const openAdd      = () => { setCurrentKeg(EMPTY_ENTRY); setBulkEdit(false); setBulkChanges({}); setShowModal(true) }
-  const openEdit     = (keg) => { setCurrentKeg({ ...keg, can_count: keg.can_count ?? '' }); setBulkEdit(false); setBulkChanges({}); setShowModal(true) }
-  const openBulkEdit = () => { setCurrentKeg({ ...EMPTY_ENTRY, keg_id: '—' }); setBulkEdit(true); setBulkChanges({}); setShowModal(true) }
-  const clearSearch  = () => { setSearchTerm(''); setDateRange({ start: '', end: '' }); setTimeout(fetchKegs, 0) }
+  function openAdd() { setCurrentKeg(EMPTY_ENTRY); setBulkEdit(false); setBulkChanges({}); setFormError(null); setShowModal(true) }
+  const openEdit     = (keg) => { setCurrentKeg({ ...EMPTY_ENTRY, ...keg, location: keg.location ?? '', date: keg.date ?? '', batch_number: keg.batch_number ?? '', invoice_number: keg.invoice_number ?? '', can_count: keg.can_count ?? '' }); setBulkEdit(false); setBulkChanges({}); setFormError(null); setShowModal(true) }
+  const openBulkEdit = () => { setCurrentKeg({ ...EMPTY_ENTRY, keg_id: '—', status: '', size: '' }); setBulkEdit(true); setBulkChanges({}); setFormError(null); setShowModal(true) }
 
-  // Helper: update a field and mark it as changed during bulk edit
+  // Update a field; in bulk edit also mark it as one to write
   const updateField = (field, value) => {
     setCurrentKeg(prev => ({ ...prev, [field]: value }))
     if (bulkEdit) setBulkChanges(prev => ({ ...prev, [field]: value }))
+    setFormError(null)
   }
 
-  const s = {
-    card:  { background: 'var(--dark-2)', border: '1px solid var(--dark-3)', borderRadius: 12, padding: 24 },
-    label: { display: 'block', fontSize: 12, fontWeight: 500, color: 'var(--muted)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' },
-    input: { width: '100%', padding: '9px 12px', background: 'var(--dark-3)', border: '1px solid #44403C', borderRadius: 7, color: 'var(--light)', fontSize: 14, outline: 'none', fontFamily: 'DM Sans, sans-serif' },
-    btn: (v = 'primary') => ({
-      padding: '9px 18px', borderRadius: 7, border: 'none', cursor: 'pointer', fontWeight: 500, fontSize: 14, fontFamily: 'DM Sans, sans-serif', transition: 'all 0.15s',
-      ...(v === 'primary' ? { background: 'var(--amber)', color: 'var(--dark)' } :
-          v === 'danger'  ? { background: 'rgba(239,68,68,0.15)', color: '#FCA5A5', border: '1px solid rgba(239,68,68,0.25)' } :
-          v === 'ghost'   ? { background: 'transparent', color: 'var(--muted)', border: '1px solid var(--dark-3)' } :
-          v === 'warning' ? { background: 'rgba(245,158,11,0.15)', color: 'var(--amber)', border: '1px solid rgba(245,158,11,0.3)' } :
-                            { background: 'var(--dark-3)', color: 'var(--light)' })
-    }),
-    th: { padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em', borderBottom: '1px solid var(--dark-3)', whiteSpace: 'nowrap' },
-    td: { padding: '13px 16px', fontSize: 14, color: 'var(--light)', borderBottom: '1px solid rgba(68,64,60,0.4)', whiteSpace: 'nowrap' },
-  }
-
-  const sizeBadge = (size) => (
-    <span style={{
-      display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 12, fontWeight: 600,
-      background: isCan(size) ? 'rgba(99,102,241,0.15)' : 'rgba(245,158,11,0.12)',
-      color: isCan(size) ? '#A5B4FC' : 'var(--amber)',
-      border: `1px solid ${isCan(size) ? 'rgba(99,102,241,0.3)' : 'rgba(245,158,11,0.25)'}`,
-    }}>{size}</span>
+  const fieldState = f => bulkEdit ? (bulkChanges[f] !== undefined ? 'touched' : 'idle') : ''
+  const fieldLabel = f => (
+    <span>{t.fields[f]}{bulkEdit && bulkChanges[f] !== undefined && <span className="upd">{t.dlg.willUpdate}</span>}</span>
   )
 
+  const selectedIds = kegs.filter(k => selectedKegs.includes(k.id)).map(k => k.keg_id).join(', ')
+
   return (
-    <div style={{ position: 'relative' }}>
+    <div>
+      <Toast toast={toast} />
 
-      {/* Toast */}
-      {toast && (
-        <div style={{
-          position: 'fixed', top: 24, right: 24, zIndex: 9999,
-          background: toast.type === 'error' ? '#7F1D1D' : '#064E3B',
-          border: `1px solid ${toast.type === 'error' ? '#B91C1C' : '#065F46'}`,
-          color: toast.type === 'error' ? '#FCA5A5' : '#6EE7B7',
-          padding: '12px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.4)'
-        }} className="fade-in">{toast.msg}</div>
-      )}
+      <StatusCounts
+        kegs={kegs}
+        title={t.tracker.byStatus}
+        meta={loading ? t.loading : `${t.tracker.meta(kegs.length)} · ${t.tracker.filterHint}`}
+        active={statusFilter}
+        onPick={setStatusFilter}
+        action={<button type="button" className="btn signal" onClick={openAdd}>{Icon.plus}{t.tracker.add}</button>}
+      />
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="font-display text-4xl" style={{ color: 'var(--light)', lineHeight: 1 }}>KEG TRACKER</h2>
-          <p style={{ color: 'var(--muted)', fontSize: 14, marginTop: 4 }}>{kegs.length} entr{kegs.length !== 1 ? 'ies' : 'y'} total</p>
-        </div>
-        <button style={s.btn('primary')} onClick={openAdd}>+ Add New Entry</button>
+      <div className="filters">
+        <h2 className="board-h">{t.tracker.heading} <small>{t.tracker.showing(visible.length, kegs.length)}</small></h2>
+        {narrow && (
+          <button type="button" className="btn f-toggle" aria-expanded={showFilters} aria-pressed={showFilters} onClick={() => setShowFilters(v => !v)}>{t.tracker.filters}</button>
+        )}
+        {(!narrow || showFilters) && <label className="field f-by">
+          <span>{t.tracker.searchBy}</span>
+          <select className="input" value={searchCategory} onChange={e => setSearchCategory(e.target.value)}>
+            {SEARCH_FIELDS.map(f => <option key={f} value={f}>{t.fields[f]}</option>)}
+          </select>
+        </label>}
+        <label className="field f-search">
+          <span>{t.tracker.search}</span>
+          <input className="input" type="search" value={searchTerm} placeholder={t.tracker.searchPh(t.fields[searchCategory])}
+            onChange={e => setSearchTerm(e.target.value)} />
+        </label>
+        {(!narrow || showFilters) && <>
+        <label className="field f-date">
+          <span>{t.tracker.from}</span>
+          <input className="input" type="date" value={dateRange.start} onChange={e => setDateRange({ ...dateRange, start: e.target.value })} />
+        </label>
+        <label className="field f-date">
+          <span>{t.tracker.to}</span>
+          <input className="input" type="date" value={dateRange.end} onChange={e => setDateRange({ ...dateRange, end: e.target.value })} />
+        </label>
+        </>}
+        {(!narrow || filtered) && <button type="button" className="btn f-clear" onClick={clearFilters} disabled={!filtered}>{t.tracker.clear}</button>}
       </div>
 
-      {/* Search */}
-      <div style={{ ...s.card, marginBottom: 20 }}>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div style={{ flex: '0 0 160px' }}>
-            <label style={s.label}>Search By</label>
-            <select value={searchCategory} onChange={e => setSearchCategory(e.target.value)} style={s.input}>
-              {SEARCH_FIELDS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
-            </select>
+      <div className="ledger-wrap">
+        {selectedKegs.length > 0 && (
+          <div className="selbar">
+            <b>{t.tracker.selected(selectedKegs.length)}</b>
+            <span className="ids">{selectedIds}</span>
+            <button type="button" className="btn signal sm" onClick={openBulkEdit}>{t.tracker.bulkEdit}</button>
+            <button type="button" className="btn on-dark sm" onClick={() => setSelectedKegs([])}>{t.tracker.clearSel}</button>
           </div>
-          <div style={{ flex: 1, minWidth: 180 }}>
-            <label style={s.label}>{searchCategory === 'date' ? 'Date Range' : 'Search Term'}</label>
-            {searchCategory === 'date' ? (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input type="date" style={s.input} value={dateRange.start} onChange={e => setDateRange({ ...dateRange, start: e.target.value })} />
-                <input type="date" style={s.input} value={dateRange.end} onChange={e => setDateRange({ ...dateRange, end: e.target.value })} />
-              </div>
-            ) : (
-              <input type="text" placeholder={`Search by ${searchCategory.replace('_', ' ')}…`} style={s.input}
-                value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchKegs()} />
-            )}
+        )}
+
+        {loading ? (
+          <div className="ledger-empty">{t.loading}</div>
+        ) : loadError ? (
+          <div className="ledger-empty">{t.tracker.loadFail}<button type="button" className="btn" onClick={fetchKegs}>{Icon.refresh}{t.tracker.retry}</button></div>
+        ) : visible.length === 0 ? (
+          <div className="ledger-empty">
+            {kegs.length === 0 ? t.tracker.emptyAll : t.tracker.empty}
+            {kegs.length > 0 && <button type="button" className="btn" onClick={clearFilters}>{t.tracker.clear}</button>}
           </div>
-          <button style={s.btn('primary')} onClick={fetchKegs}>Search</button>
-          <button style={s.btn('ghost')} onClick={clearSearch}>Clear</button>
-        </div>
-      </div>
-
-      {/* Bulk Edit Banner */}
-      {selectedKegs.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }} className="slide-in">
-          <span style={{ color: 'var(--amber)', fontWeight: 500, fontSize: 14 }}>{selectedKegs.length} entr{selectedKegs.length > 1 ? 'ies' : 'y'} selected</span>
-          <button style={s.btn('warning')} onClick={openBulkEdit}>Bulk Edit</button>
-          <button style={{ ...s.btn('ghost'), marginLeft: 'auto' }} onClick={() => setSelectedKegs([])}>Clear Selection</button>
-        </div>
-      )}
-
-      {/* Table */}
-      <div style={{ ...s.card, padding: 0, overflow: 'hidden' }}>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ background: 'var(--dark-3)' }}>
-                <th style={{ ...s.th, width: 44 }}>
-                  <input type="checkbox" checked={kegs.length > 0 && selectedKegs.length === kegs.length} onChange={toggleSelectAll} style={{ cursor: 'pointer', accentColor: 'var(--amber)' }} />
-                </th>
-                <th style={s.th}>Keg ID</th>
-                <th style={s.th}>Location</th>
-                <th style={s.th}>Status</th>
-                <th style={s.th}>Keg/Can Date</th>
-                <th style={s.th}>Last Change</th>
-                <th style={s.th}>Field Changed</th>
-                <th style={s.th}>Size</th>
-                <th style={s.th}>Batch #</th>
-                <th style={s.th}>Can Count</th>
-                <th style={s.th}>Invoice #</th>
-                <th style={{ ...s.th, textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={12} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>Loading…</td></tr>
-              ) : kegs.length === 0 ? (
-                <tr><td colSpan={12} style={{ ...s.td, textAlign: 'center', color: 'var(--muted)', padding: 40 }}>No entries found</td></tr>
-              ) : kegs.map((keg, i) => (
-                <tr key={keg.id} className="keg-row"
-                  style={{ background: selectedKegs.includes(keg.id) ? 'rgba(245,158,11,0.06)' : undefined, animationDelay: `${i * 0.02}s` }}>
-                  <td style={{ ...s.td, width: 44 }}>
-                    <input type="checkbox" checked={selectedKegs.includes(keg.id)} onChange={() => toggleSelect(keg.id)} style={{ cursor: 'pointer', accentColor: 'var(--amber)' }} />
-                  </td>
-                  <td style={{ ...s.td, fontWeight: 600, color: 'var(--amber)' }}>{keg.keg_id}</td>
-                  <td style={s.td}>{keg.location || '—'}</td>
-                  <td style={s.td}><StatusBadge status={keg.status} /></td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.date || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.last_change_date ? new Date(keg.last_change_date).toLocaleString() : '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)', fontSize: 12 }}>{keg.field_changed || '—'}</td>
-                  <td style={s.td}>{keg.size ? sizeBadge(keg.size) : '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.batch_number || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.can_count != null ? keg.can_count : '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--muted)' }}>{keg.invoice_number || '—'}</td>
-                  <td style={{ ...s.td, textAlign: 'right' }}>
-                    <button style={{ padding: '5px 12px', fontSize: 13, marginRight: 6, borderRadius: 7, border: '1px solid rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.15)', color: '#A5B4FC', cursor: 'pointer', fontWeight: 500, fontFamily: 'DM Sans, sans-serif' }} onClick={() => openEdit(keg)}>Edit</button>
-                    <button style={{ ...s.btn('danger'), padding: '5px 12px', fontSize: 13 }} onClick={() => deleteKeg(keg.id)}>Delete</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Modal Portal */}
-      {showModal && ReactDOM.createPortal(
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, overflowY: 'auto' }}
-          onClick={e => { if (e.target === e.currentTarget) setShowModal(false) }}>
-          <div style={{ minHeight: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-            <div style={{ background: 'var(--dark-2)', border: '1px solid var(--dark-3)', borderRadius: 12, width: '100%', maxWidth: 480, boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }} className="fade-in">
-
-              {/* Header */}
-              <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--dark-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h3 className="font-display text-2xl" style={{ color: 'var(--amber)' }}>
-                  {bulkEdit ? `BULK EDIT (${selectedKegs.length})` : currentKeg.id ? 'EDIT ENTRY' : 'ADD NEW ENTRY'}
-                </h3>
-                <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: 'var(--muted)', fontSize: 20, cursor: 'pointer', lineHeight: 1 }}>✕</button>
-              </div>
-
-              {/* Body */}
-              <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-                {/* Bulk edit hint */}
-                {bulkEdit && (
-                  <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 8, padding: '10px 14px', fontSize: 13, color: 'var(--muted)' }}>
-                    Only fields you <span style={{ color: 'var(--amber)', fontWeight: 600 }}>edit</span> will be updated. Untouched fields stay as-is on each keg.
-                  </div>
-                )}
-
-                {/* Helper to style fields: dim untouched bulk-edit fields */}
-                {/* Keg ID — locked in bulk */}
-                <div>
-                  <label style={s.label}>Keg ID {bulkEdit && <span style={{ color: 'var(--muted)', textTransform: 'none', fontSize: 11 }}>(locked in bulk edit)</span>}</label>
-                  <input type="text" style={{ ...s.input, opacity: bulkEdit ? 0.35 : 1 }} value={currentKeg.keg_id} disabled={bulkEdit}
-                    onChange={e => updateField('keg_id', e.target.value)} />
-                </div>
-
-                {/* Location */}
-                <div>
-                  <label style={{ ...s.label, color: bulkEdit && bulkChanges.location !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                    Location {bulkEdit && bulkChanges.location !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
-                  </label>
-                  <input type="text" style={{ ...s.input, opacity: bulkEdit && bulkChanges.location === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.location !== undefined ? 'var(--amber)' : '#44403C' }}
-                    value={currentKeg.location} placeholder={bulkEdit ? 'Leave blank to keep existing…' : ''}
-                    onChange={e => updateField('location', e.target.value)} />
-                </div>
-
-                {/* Status */}
-                <div>
-                  <label style={{ ...s.label, color: bulkEdit && bulkChanges.status !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                    Status {bulkEdit && bulkChanges.status !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
-                  </label>
-                  <select style={{ ...s.input, opacity: bulkEdit && bulkChanges.status === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.status !== undefined ? 'var(--amber)' : '#44403C' }}
-                    value={currentKeg.status} onChange={e => updateField('status', e.target.value)}>
-                    {bulkEdit && bulkChanges.status === undefined && <option value="">— keep existing —</option>}
-                    {STATUS_OPTIONS.map(o => <option key={o}>{o}</option>)}
-                  </select>
-                </div>
-
-                {/* Date */}
-                <div>
-                  <label style={{ ...s.label, color: bulkEdit && bulkChanges.date !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                    Keg/Can Date {bulkEdit && bulkChanges.date !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
-                  </label>
-                  <input type="date" style={{ ...s.input, opacity: bulkEdit && bulkChanges.date === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.date !== undefined ? 'var(--amber)' : '#44403C' }}
-                    value={currentKeg.date} onChange={e => updateField('date', e.target.value)} />
-                </div>
-
-                {/* Size */}
-                <div>
-                  <label style={{ ...s.label, color: bulkEdit && bulkChanges.size !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                    Size {bulkEdit && bulkChanges.size !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
-                  </label>
-                  <select style={{ ...s.input, opacity: bulkEdit && bulkChanges.size === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.size !== undefined ? 'var(--amber)' : '#44403C' }}
-                    value={currentKeg.size} onChange={e => updateField('size', e.target.value)}>
-                    {bulkEdit && bulkChanges.size === undefined && <option value="">— keep existing —</option>}
-                    {SIZE_OPTIONS.map(o => <option key={o}>{o}</option>)}
-                  </select>
-                </div>
-
-                {/* Batch + Invoice */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div>
-                    <label style={{ ...s.label, color: bulkEdit && bulkChanges.batch_number !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                      Batch # {bulkEdit && bulkChanges.batch_number !== undefined && <span style={{ fontSize: 10 }}>●</span>}
-                    </label>
-                    <input type="text" style={{ ...s.input, opacity: bulkEdit && bulkChanges.batch_number === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.batch_number !== undefined ? 'var(--amber)' : '#44403C' }}
-                      value={currentKeg.batch_number} placeholder={bulkEdit ? 'Keep existing…' : ''}
-                      onChange={e => updateField('batch_number', e.target.value)} />
-                  </div>
-                  <div>
-                    <label style={{ ...s.label, color: bulkEdit && bulkChanges.invoice_number !== undefined ? 'var(--amber)' : 'var(--muted)' }}>
-                      Invoice # {bulkEdit && bulkChanges.invoice_number !== undefined && <span style={{ fontSize: 10 }}>●</span>}
-                    </label>
-                    <input type="text" style={{ ...s.input, opacity: bulkEdit && bulkChanges.invoice_number === undefined ? 0.45 : 1, borderColor: bulkEdit && bulkChanges.invoice_number !== undefined ? 'var(--amber)' : '#44403C' }}
-                      value={currentKeg.invoice_number} placeholder={bulkEdit ? 'Keep existing…' : ''}
-                      onChange={e => updateField('invoice_number', e.target.value)} />
-                  </div>
-                </div>
-
-                {/* Can Count */}
-                {isCan(currentKeg.size) && (
-                  <div className="slide-in">
-                    <label style={{ ...s.label, color: bulkEdit && bulkChanges.can_count !== undefined ? '#A5B4FC' : 'var(--muted)' }}>
-                      Can Count {bulkEdit && bulkChanges.can_count !== undefined && <span style={{ fontSize: 10, marginLeft: 6 }}>● will update</span>}
-                    </label>
-                    <input type="number" min="0"
-                      style={{ ...s.input, border: `1px solid ${bulkEdit && bulkChanges.can_count !== undefined ? 'rgba(99,102,241,0.6)' : 'rgba(99,102,241,0.25)'}`, opacity: bulkEdit && bulkChanges.can_count === undefined ? 0.45 : 1 }}
-                      placeholder="Number of cans" value={currentKeg.can_count}
-                      onChange={e => updateField('can_count', e.target.value)} />
-                  </div>
-                )}
-
-                {/* Audit trail (read-only, shown when editing existing entry) */}
-                {!bulkEdit && currentKeg.id && (currentKeg.last_change_date || currentKeg.field_changed) && (
-                  <div style={{ background: 'rgba(120,113,108,0.08)', border: '1px solid rgba(120,113,108,0.2)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: 'var(--muted)' }}>
-                    <span style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 11 }}>Last Change</span>
-                    <div style={{ marginTop: 4 }}>
-                      {currentKeg.last_change_date ? new Date(currentKeg.last_change_date).toLocaleString() : '—'}
-                      {currentKeg.field_changed && <span style={{ marginLeft: 8, color: 'var(--amber)' }}>({currentKeg.field_changed})</span>}
+        ) : narrow ? (
+          <>
+            <div className="cards-head">
+              <label><input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAll} />{t.tracker.selectAll}</label>
+            </div>
+            <div className="cards">
+              {visible.map(keg => {
+                const picked = selectedKegs.includes(keg.id)
+                return (
+                  <div key={keg.id} className={`kcard ${picked ? 'picked' : ''}`}>
+                    <input type="checkbox" checked={picked} onChange={() => toggleSelect(keg.id)} aria-label={t.tracker.selectRow(keg.keg_id)} />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="kid">{keg.keg_id} · {keg.size ? t.size(keg.size) : '—'}{isCan(keg.size) && keg.can_count != null ? ` · ${keg.can_count}` : ''}</div>
+                      <div className="batch">{keg.batch_number || '—'}</div>
+                      <div className="meta">{keg.location || '—'} · {fmtDate(keg.date, lang)}</div>
+                    </div>
+                    <div className="side">
+                      <StatusPill status={keg.status} />
+                      <button type="button" className="btn sm" onClick={() => openEdit(keg)}>{t.tracker.edit}</button>
                     </div>
                   </div>
-                )}
-
-                {/* Changed fields summary */}
-                {bulkEdit && Object.keys(bulkChanges).length > 0 && (
-                  <div style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.15)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: 'var(--muted)' }}>
-                    Will update: <span style={{ color: 'var(--amber)', fontWeight: 600 }}>{Object.keys(bulkChanges).join(', ').replace(/_/g, ' ')}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Footer */}
-              <div style={{ padding: '16px 24px', borderTop: '1px solid var(--dark-3)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button style={s.btn('ghost')} onClick={() => setShowModal(false)}>Cancel</button>
-                <button style={s.btn('primary')} onClick={saveKeg} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
-              </div>
+                )
+              })}
             </div>
+          </>
+        ) : (
+          <div className="ledger-scroll">
+            <table className="ledger">
+              <thead>
+                <tr>
+                  <th className="sel"><input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAll} aria-label={t.tracker.selectAll} /></th>
+                  <th>{t.fields.keg_id}</th>
+                  <th>{t.fields.status}</th>
+                  <th>{t.fields.location}</th>
+                  <th>{t.fields.size}</th>
+                  <th>{t.fields.date}</th>
+                  <th>{t.fields.batch_number}</th>
+                  <th>{t.fields.invoice_number}</th>
+                  <th>{t.tracker.cols.lastChange}</th>
+                  <th>{t.tracker.cols.changed}</th>
+                  <th className="num"><span className="sr">{t.tracker.cols.actions}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map(keg => {
+                  const picked = selectedKegs.includes(keg.id)
+                  return (
+                    <tr key={keg.id} className={picked ? 'picked' : ''}>
+                      <td className="sel"><input type="checkbox" checked={picked} onChange={() => toggleSelect(keg.id)} aria-label={t.tracker.selectRow(keg.keg_id)} /></td>
+                      <td><span className={`ktag ${isCan(keg.size) ? 'can' : ''}`}>{keg.keg_id}</span></td>
+                      <td><StatusPill status={keg.status} /></td>
+                      <td>{keg.location || <span className="muted">—</span>}</td>
+                      <td>{keg.size ? t.size(keg.size) : <span className="muted">—</span>}{isCan(keg.size) && keg.can_count != null ? ` · ${keg.can_count}` : ''}</td>
+                      <td>{fmtDate(keg.date, lang)}</td>
+                      <td>{keg.batch_number || <span className="muted">—</span>}</td>
+                      <td>{keg.invoice_number || <span className="muted">—</span>}</td>
+                      <td className="small">{fmtStamp(keg.last_change_date, lang)}</td>
+                      <td className="small">{fmtChanged(keg.field_changed, t)}</td>
+                      <td>
+                        <div className="acts">
+                          <button type="button" className="btn sm" onClick={() => openEdit(keg)}>{t.tracker.edit}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>,
-        document.body
+        )}
+      </div>
+
+      {showModal && (
+        <Dialog
+          title={bulkEdit ? t.dlg.bulkTitle(selectedKegs.length) : currentKeg.id ? t.dlg.editTitle(currentKeg.keg_id) : t.dlg.addTitle}
+          onClose={() => setShowModal(false)}
+          footer={<>
+            {!bulkEdit && currentKeg.id && (
+              <button type="button" className="btn danger" style={{ marginRight: 'auto' }} onClick={() => { setShowModal(false); setToDelete(currentKeg) }}>{t.tracker.del}</button>
+            )}
+            <button type="button" className="btn" onClick={() => setShowModal(false)}>{t.dlg.cancel}</button>
+            <button type="button" className="btn signal" onClick={saveKeg} disabled={saving}>{saving ? t.dlg.saving : t.dlg.save}</button>
+          </>}
+        >
+          {bulkEdit && <p className="note">{t.dlg.bulkHint}</p>}
+
+          {!bulkEdit && (
+            <label className="field">
+              <span>{t.fields.keg_id}</span>
+              <input className="input" type="text" value={currentKeg.keg_id} autoFocus={!currentKeg.id}
+                onChange={e => updateField('keg_id', e.target.value)} />
+            </label>
+          )}
+
+          <div className="grid2">
+            <label className={`field ${fieldState('status')}`}>
+              {fieldLabel('status')}
+              <select className="input" value={currentKeg.status} onChange={e => updateField('status', e.target.value)}>
+                {bulkEdit && bulkChanges.status === undefined && <option value="">{t.dlg.keepExisting}</option>}
+                {!STATUS_OPTIONS.includes(currentKeg.status) && currentKeg.status && <option value={currentKeg.status}>{currentKeg.status}</option>}
+                {STATUS_OPTIONS.map(o => <option key={o} value={o}>{t.status[statusKey(o)]}</option>)}
+              </select>
+            </label>
+            <label className={`field ${fieldState('location')}`}>
+              {fieldLabel('location')}
+              <input className="input" type="text" value={currentKeg.location} placeholder={bulkEdit ? t.dlg.keepPh : ''}
+                onChange={e => updateField('location', e.target.value)} />
+            </label>
+          </div>
+
+          <div className="grid2">
+            <label className={`field ${fieldState('size')}`}>
+              {fieldLabel('size')}
+              <select className="input" value={currentKeg.size} onChange={e => updateField('size', e.target.value)}>
+                {bulkEdit && bulkChanges.size === undefined && <option value="">{t.dlg.keepExisting}</option>}
+                {SIZE_OPTIONS.map(o => <option key={o} value={o}>{t.size(o)}</option>)}
+              </select>
+            </label>
+            <label className={`field ${fieldState('date')}`}>
+              {fieldLabel('date')}
+              <input className="input" type="date" value={currentKeg.date} onChange={e => updateField('date', e.target.value)} />
+            </label>
+          </div>
+
+          <div className="grid2">
+            <label className={`field ${fieldState('batch_number')}`}>
+              {fieldLabel('batch_number')}
+              <input className="input" type="text" value={currentKeg.batch_number} placeholder={bulkEdit ? t.dlg.keepPh : ''}
+                onChange={e => updateField('batch_number', e.target.value)} />
+            </label>
+            <label className={`field ${fieldState('invoice_number')}`}>
+              {fieldLabel('invoice_number')}
+              <input className="input" type="text" value={currentKeg.invoice_number} placeholder={bulkEdit ? t.dlg.keepPh : ''}
+                onChange={e => updateField('invoice_number', e.target.value)} />
+            </label>
+          </div>
+
+          {isCan(currentKeg.size) && (
+            <label className={`field ${fieldState('can_count')}`}>
+              {fieldLabel('can_count')}
+              <input className="input" type="number" min="0" inputMode="numeric" placeholder={t.dlg.canCountPh} value={currentKeg.can_count}
+                onChange={e => updateField('can_count', e.target.value)} />
+            </label>
+          )}
+
+          {!bulkEdit && currentKeg.id && (currentKeg.last_change_date || currentKeg.field_changed) && (
+            <p className="note"><b>{t.dlg.lastChange}:</b> {fmtStamp(currentKeg.last_change_date, lang)}{currentKeg.field_changed ? ` · ${fmtChanged(currentKeg.field_changed, t)}` : ''}</p>
+          )}
+
+          {bulkEdit && Object.keys(bulkChanges).length > 0 && (
+            <p className="note"><b>{t.dlg.changes}:</b> {Object.keys(bulkChanges).map(f => t.fields[f]).join(', ')}</p>
+          )}
+
+          {formError && <p className="err" role="alert">{formError}</p>}
+        </Dialog>
+      )}
+
+      {toDelete && (
+        <Dialog
+          narrow
+          title={t.dlg.delTitle(toDelete.keg_id)}
+          onClose={() => setToDelete(null)}
+          footer={<>
+            <button type="button" className="btn" onClick={() => setToDelete(null)}>{t.dlg.cancel}</button>
+            <button type="button" className="btn dark" onClick={confirmDelete}>{t.dlg.delConfirm}</button>
+          </>}
+        >
+          <p style={{ margin: 0 }}>{t.dlg.delBody}</p>
+        </Dialog>
       )}
     </div>
   )

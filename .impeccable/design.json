@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T18:11:58+00:00",
+  "title": "Design System: Madueño · Registro de barriles",
+  "extensions": {
+    "colorMeta": {
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal Yellow",
+        "canonical": "#E9C46A",
+        "tonalRamp": [
+          "oklch(15% 0.043 87)",
+          "oklch(26% 0.062 87)",
+          "oklch(38% 0.081 87)",
+          "oklch(49% 0.099 87)",
+          "oklch(61% 0.116 87)",
+          "oklch(72% 0.097 87)",
+          "oklch(84% 0.078 87)",
+          "oklch(95% 0.060 87)"
+        ],
+        "cssVar": "--signal"
+      },
+      "signal-deep": {
+        "role": "primary",
+        "displayName": "Signal Deep",
+        "canonical": "#D9AE45",
+        "tonalRamp": [
+          "oklch(15% 0.048 86)",
+          "oklch(26% 0.069 86)",
+          "oklch(38% 0.090 86)",
+          "oklch(49% 0.111 86)",
+          "oklch(61% 0.129 86)",
+          "oklch(72% 0.108 86)",
+          "oklch(84% 0.087 86)",
+          "oklch(95% 0.067 86)"
+        ],
+        "cssVar": "--signal-2"
+      },
+      "stamp-red": {
+        "role": "secondary",
+        "displayName": "Stamp Red",
+        "canonical": "#B3261A",
+        "tonalRamp": [
+          "oklch(15% 0.066 30)",
+          "oklch(26% 0.095 30)",
+          "oklch(38% 0.123 30)",
+          "oklch(49% 0.152 30)",
+          "oklch(61% 0.177 30)",
+          "oklch(72% 0.148 30)",
+          "oklch(84% 0.120 30)",
+          "oklch(95% 0.091 30)"
+        ],
+        "cssVar": "--stamp"
+      },
+      "stamp-soft": {
+        "role": "secondary",
+        "displayName": "Stamp Soft",
+        "canonical": "#F08A7E",
+        "tonalRamp": [
+          "oklch(15% 0.044 28)",
+          "oklch(26% 0.056 28)",
+          "oklch(38% 0.080 28)",
+          "oklch(49% 0.104 28)",
+          "oklch(61% 0.125 28)",
+          "oklch(72% 0.101 28)",
+          "oklch(84% 0.077 28)",
+          "oklch(95% 0.053 28)"
+        ],
+        "cssVar": "--stamp-soft"
+      },
+      "stamp-ochre": {
+        "role": "secondary",
+        "displayName": "Stamp Ochre",
+        "canonical": "#8A6A12",
+        "tonalRamp": [
+          "oklch(15% 0.039 86)",
+          "oklch(26% 0.056 86)",
+          "oklch(38% 0.072 86)",
+          "oklch(49% 0.089 86)",
+          "oklch(61% 0.104 86)",
+          "oklch(72% 0.087 86)",
+          "oklch(84% 0.070 86)",
+          "oklch(95% 0.054 86)"
+        ],
+        "note": "Literal in tagboard.css (soft stamp, dialog warning); no CSS variable yet.",
+        "cssVar": "--ochre"
+      },
+      "ok-green": {
+        "role": "secondary",
+        "displayName": "Ok Green",
+        "canonical": "#2D7A4D",
+        "tonalRamp": [
+          "oklch(15% 0.036 155)",
+          "oklch(26% 0.046 155)",
+          "oklch(38% 0.066 155)",
+          "oklch(49% 0.086 155)",
+          "oklch(61% 0.103 155)",
+          "oklch(72% 0.083 155)",
+          "oklch(84% 0.063 155)",
+          "oklch(95% 0.043 155)"
+        ],
+        "cssVar": "--ok"
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Brushed Steel",
+        "canonical": "#D3D8DD",
+        "tonalRamp": [
+          "oklch(15% 0.003 248)",
+          "oklch(26% 0.005 248)",
+          "oklch(38% 0.006 248)",
+          "oklch(49% 0.007 248)",
+          "oklch(61% 0.009 248)",
+          "oklch(72% 0.007 248)",
+          "oklch(84% 0.006 248)",
+          "oklch(95% 0.004 248)"
+        ],
+        "cssVar": "--steel"
+      },
+      "steel-2": {
+        "role": "neutral",
+        "displayName": "Steel Shadow",
+        "canonical": "#C2C8CE",
+        "tonalRamp": [
+          "oklch(15% 0.004 248)",
+          "oklch(26% 0.006 248)",
+          "oklch(38% 0.007 248)",
+          "oklch(49% 0.009 248)",
+          "oklch(61% 0.011 248)",
+          "oklch(72% 0.009 248)",
+          "oklch(84% 0.007 248)",
+          "oklch(95% 0.005 248)"
+        ],
+        "cssVar": "--steel-2"
+      },
+      "steel-3": {
+        "role": "neutral",
+        "displayName": "Steel Edge",
+        "canonical": "#A9B0B8",
+        "tonalRamp": [
+          "oklch(15% 0.005 252)",
+          "oklch(26% 0.007 252)",
+          "oklch(38% 0.010 252)",
+          "oklch(49% 0.012 252)",
+          "oklch(61% 0.014 252)",
+          "oklch(72% 0.012 252)",
+          "oklch(84% 0.009 252)",
+          "oklch(95% 0.007 252)"
+        ],
+        "cssVar": "--steel-3"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#262B31",
+        "tonalRamp": [
+          "oklch(15% 0.005 253)",
+          "oklch(26% 0.007 253)",
+          "oklch(38% 0.009 253)",
+          "oklch(49% 0.011 253)",
+          "oklch(61% 0.013 253)",
+          "oklch(72% 0.011 253)",
+          "oklch(84% 0.009 253)",
+          "oklch(95% 0.007 253)"
+        ],
+        "cssVar": "--graphite"
+      },
+      "graphite-2": {
+        "role": "neutral",
+        "displayName": "Graphite Raised",
+        "canonical": "#343A42",
+        "tonalRamp": [
+          "oklch(15% 0.006 256)",
+          "oklch(26% 0.009 256)",
+          "oklch(38% 0.011 256)",
+          "oklch(49% 0.014 256)",
+          "oklch(61% 0.016 256)",
+          "oklch(72% 0.013 256)",
+          "oklch(84% 0.011 256)",
+          "oklch(95% 0.008 256)"
+        ],
+        "cssVar": "--graphite-2"
+      },
+      "graphite-3": {
+        "role": "neutral",
+        "displayName": "Graphite Rule",
+        "canonical": "#4A515A",
+        "tonalRamp": [
+          "oklch(15% 0.006 255)",
+          "oklch(26% 0.009 255)",
+          "oklch(38% 0.012 255)",
+          "oklch(49% 0.015 255)",
+          "oklch(61% 0.017 255)",
+          "oklch(72% 0.014 255)",
+          "oklch(84% 0.012 255)",
+          "oklch(95% 0.009 255)"
+        ],
+        "cssVar": "--graphite-3"
+      },
+      "on-graphite": {
+        "role": "neutral",
+        "displayName": "On-Graphite",
+        "canonical": "#E7EAED",
+        "tonalRamp": [
+          "oklch(15% 0.002 248)",
+          "oklch(26% 0.003 248)",
+          "oklch(38% 0.004 248)",
+          "oklch(49% 0.004 248)",
+          "oklch(61% 0.005 248)",
+          "oklch(72% 0.004 248)",
+          "oklch(84% 0.003 248)",
+          "oklch(95% 0.003 248)"
+        ],
+        "cssVar": "--on-graph"
+      },
+      "on-graphite-2": {
+        "role": "neutral",
+        "displayName": "On-Graphite Muted",
+        "canonical": "#A7AFB8",
+        "tonalRamp": [
+          "oklch(15% 0.006 251)",
+          "oklch(26% 0.008 251)",
+          "oklch(38% 0.011 251)",
+          "oklch(49% 0.013 251)",
+          "oklch(61% 0.016 251)",
+          "oklch(72% 0.013 251)",
+          "oklch(84% 0.011 251)",
+          "oklch(95% 0.008 251)"
+        ],
+        "cssVar": "--on-graph-2"
+      },
+      "manila": {
+        "role": "neutral",
+        "displayName": "Manila Tag",
+        "canonical": "#EFE2BD",
+        "tonalRamp": [
+          "oklch(15% 0.019 91)",
+          "oklch(26% 0.027 91)",
+          "oklch(38% 0.035 91)",
+          "oklch(49% 0.043 91)",
+          "oklch(61% 0.050 91)",
+          "oklch(72% 0.042 91)",
+          "oklch(84% 0.034 91)",
+          "oklch(95% 0.026 91)"
+        ],
+        "cssVar": "--manila"
+      },
+      "manila-2": {
+        "role": "neutral",
+        "displayName": "Manila Edge",
+        "canonical": "#E2D19D",
+        "tonalRamp": [
+          "oklch(15% 0.026 92)",
+          "oklch(26% 0.037 92)",
+          "oklch(38% 0.049 92)",
+          "oklch(49% 0.060 92)",
+          "oklch(61% 0.070 92)",
+          "oklch(72% 0.058 92)",
+          "oklch(84% 0.047 92)",
+          "oklch(95% 0.036 92)"
+        ],
+        "cssVar": "--manila-2"
+      },
+      "manila-3": {
+        "role": "neutral",
+        "displayName": "Manila Back Edge",
+        "canonical": "#CDB97F",
+        "tonalRamp": [
+          "oklch(15% 0.029 91)",
+          "oklch(26% 0.042 91)",
+          "oklch(38% 0.055 91)",
+          "oklch(49% 0.067 91)",
+          "oklch(61% 0.078 91)",
+          "oklch(72% 0.066 91)",
+          "oklch(84% 0.053 91)",
+          "oklch(95% 0.040 91)"
+        ],
+        "cssVar": "--manila-3"
+      },
+      "picked": {
+        "role": "neutral",
+        "displayName": "Picked",
+        "canonical": "#F3E7C4",
+        "tonalRamp": [
+          "oklch(15% 0.017 91)",
+          "oklch(26% 0.021 91)",
+          "oklch(38% 0.030 91)",
+          "oklch(49% 0.039 91)",
+          "oklch(61% 0.047 91)",
+          "oklch(72% 0.038 91)",
+          "oklch(84% 0.029 91)",
+          "oklch(95% 0.020 91)"
+        ],
+        "cssVar": "--picked"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1C1F24",
+        "tonalRamp": [
+          "oklch(15% 0.004 261)",
+          "oklch(26% 0.006 261)",
+          "oklch(38% 0.007 261)",
+          "oklch(49% 0.009 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.009 261)",
+          "oklch(84% 0.007 261)",
+          "oklch(95% 0.005 261)"
+        ],
+        "cssVar": "--ink"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#4F555D",
+        "tonalRamp": [
+          "oklch(15% 0.006 256)",
+          "oklch(26% 0.008 256)",
+          "oklch(38% 0.010 256)",
+          "oklch(49% 0.013 256)",
+          "oklch(61% 0.015 256)",
+          "oklch(72% 0.013 256)",
+          "oklch(84% 0.010 256)",
+          "oklch(95% 0.008 256)"
+        ],
+        "cssVar": "--ink-2"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FAFAF7",
+        "tonalRamp": [
+          "oklch(15% 0.001 106)",
+          "oklch(26% 0.002 106)",
+          "oklch(38% 0.003 106)",
+          "oklch(49% 0.003 106)",
+          "oklch(61% 0.004 106)",
+          "oklch(72% 0.003 106)",
+          "oklch(84% 0.003 106)",
+          "oklch(95% 0.002 106)"
+        ],
+        "cssVar": "--paper"
+      }
+    },
+    "typographyMeta": {
+      "login-title": {
+        "displayName": "Login Title",
+        "purpose": "Sign-in heading only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Board headings and Inventory section titles, with an inline Archivo meta line."
+      },
+      "dialog-title": {
+        "displayName": "Dialog Title",
+        "purpose": "Dialog and bottom-sheet titles."
+      },
+      "title": {
+        "displayName": "Ticket Title",
+        "purpose": "Status ticket head, signal on graphite."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Status counts on the ticket and can counts; 26px in the phone strip."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "Batch codes and beer names on cards (22px) and in ledgers (20px); ledger totals."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ledger cells, dialog body, toasts."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Meta: last change, what changed, location and date."
+      },
+      "field-label": {
+        "displayName": "Field Label",
+        "purpose": "Labels above every input."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "All buttons; 13px small."
+      },
+      "keg-id": {
+        "displayName": "Keg ID",
+        "purpose": "Keg IDs on manila tags and cards."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase column heads, count labels, status pills, the se actualizará marker."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgba(20,24,28,.4)",
+        "purpose": "Dialogs and bottom sheets over a 55% ink scrim."
+      },
+      {
+        "name": "toast",
+        "value": "0 10px 30px rgba(20,24,28,.35)",
+        "purpose": "Confirmation and error toasts."
+      },
+      {
+        "name": "tag-edge",
+        "value": "inset 0 0 0 1px #CDB97F",
+        "purpose": "Manila-3 hairline on keg-ID tags."
+      },
+      {
+        "name": "picked-card",
+        "value": "inset 0 0 0 3px #D9AE45",
+        "purpose": "Selected phone keg card."
+      },
+      {
+        "name": "current-marker",
+        "value": "inset 0 -3px 0 #E9C46A",
+        "purpose": "Current nav item and pressed count cell; inset 0 3px 0 in the bottom nav."
+      },
+      {
+        "name": "touched-field",
+        "value": "0 0 0 2px #E9C46A",
+        "purpose": "Changed field in bulk edit, with a signal-deep border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Color, background and border transitions on buttons, nav and count cells."
+      },
+      {
+        "name": "press",
+        "value": "transform 80ms, translateY(1px)",
+        "purpose": "Button press."
+      },
+      {
+        "name": "bar-in",
+        "value": "240ms cubic-bezier(.16,1,.3,1), opacity 0 and translateY(-4px) to rest",
+        "purpose": "Selection bar entrance."
+      },
+      {
+        "name": "dlg-in",
+        "value": "220ms cubic-bezier(.16,1,.3,1), opacity 0 and translateY(10px) to rest",
+        "purpose": "Dialog entrance."
+      },
+      {
+        "name": "toast-in",
+        "value": "280ms cubic-bezier(.16,1,.3,1), opacity 0 and translateY(-8px) to rest",
+        "purpose": "Toast entrance; toast clears after 3.2s."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition none",
+        "purpose": "All motion off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "760px",
+        "note": "max-width: bottom nav, count strip, keg cards, folding filters, bottom-sheet dialogs, selection bar fixed above the bottom nav"
+      },
+      {
+        "name": "tablet",
+        "value": "1100px",
+        "note": "max-width: hides the signed-in email"
+      },
+      {
+        "name": "shell",
+        "value": "1280px",
+        "note": "max container width"
+      }
+    ],
+    "surface": {
+      "appBackground": "var(--steel) with repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 1px, transparent 1px 3px)",
+      "note": "Brushed-steel grain shared with the Tap Dashboard."
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default paper button for secondary actions on the board.",
+      "html": "<button class=\"ds-btn\">Editar</button>",
+      "css": ".ds-btn{font:700 14px Archivo,system-ui,sans-serif;border-radius:3px;padding:0 14px;min-height:40px;border:1px solid var(--steel-2,#C2C8CE);background:var(--paper,#FAFAF7);color:var(--ink,#1C1F24);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s,border-color .15s,transform .08s}.ds-btn:hover{border-color:var(--steel-3,#A9B0B8);background:#fff}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}"
+    },
+    {
+      "name": "Signal Button",
+      "kind": "button",
+      "refersTo": "button-signal",
+      "description": "The one primary action per group.",
+      "html": "<button class=\"ds-btn ds-btn-signal\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Registrar barril</button>",
+      "css": ".ds-btn{font:700 14px Archivo,system-ui,sans-serif;border-radius:3px;padding:0 14px;min-height:40px;border:1px solid var(--steel-2,#C2C8CE);background:var(--paper,#FAFAF7);color:var(--ink,#1C1F24);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s,border-color .15s,transform .08s}.ds-btn:hover{border-color:var(--steel-3,#A9B0B8);background:#fff}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}.ds-btn-signal{background:var(--signal,#E9C46A);border-color:var(--signal-2,#D9AE45)}.ds-btn-signal:hover{background:#F0CD78;border-color:var(--signal-2,#D9AE45)}"
+    },
+    {
+      "name": "Danger and Dark Buttons",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Danger text opens the delete confirm; the graphite Dark button confirms it.",
+      "html": "<div style=\"display:flex;gap:8px;padding:12px;background:#FAFAF7\"><button class=\"ds-btn ds-btn-danger\">Borrar barril</button><button class=\"ds-btn\">Cancelar</button><button class=\"ds-btn ds-btn-dark\">Borrar</button></div>",
+      "css": ".ds-btn{font:700 14px Archivo,system-ui,sans-serif;border-radius:3px;padding:0 14px;min-height:40px;border:1px solid var(--steel-2,#C2C8CE);background:var(--paper,#FAFAF7);color:var(--ink,#1C1F24);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s,border-color .15s,transform .08s}.ds-btn:hover{border-color:var(--steel-3,#A9B0B8);background:#fff}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}.ds-btn-danger{color:var(--stamp,#B3261A)}.ds-btn-danger:hover{border-color:#DFA49C}.ds-btn-dark{background:var(--graphite,#262B31);border-color:var(--graphite,#262B31);color:#fff}.ds-btn-dark:hover{background:var(--graphite-2,#343A42)}"
+    },
+    {
+      "name": "Filtros Toggle",
+      "kind": "button",
+      "refersTo": "filter-toggle-open",
+      "description": "Phone filter toggle: a default button that takes the graphite segmented-active fill while open (aria-pressed).",
+      "html": "<div style=\"display:flex;gap:8px;padding:12px;background:#D3D8DD\"><button class=\"ds-btn ds-ft\" aria-pressed=\"false\">Filtros</button><button class=\"ds-btn ds-ft\" aria-pressed=\"true\">Filtros</button></div>",
+      "css": ".ds-btn{font:700 14px Archivo,system-ui,sans-serif;border-radius:3px;padding:0 14px;min-height:40px;border:1px solid var(--steel-2,#C2C8CE);background:var(--paper,#FAFAF7);color:var(--ink,#1C1F24);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s,border-color .15s,transform .08s}.ds-btn:hover{border-color:var(--steel-3,#A9B0B8);background:#fff}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}.ds-ft{min-height:46px}.ds-ft[aria-pressed=true]{background:var(--graphite,#262B31);border-color:var(--graphite,#262B31);color:#fff}"
+    },
+    {
+      "name": "Status Ticket",
+      "kind": "custom",
+      "refersTo": "status-ticket",
+      "description": "Graphite ticket whose count cells filter the ledger; the pressed cell carries the signal underline.",
+      "html": "<section class=\"ds-tk\"><div class=\"ds-tk-h\"><h2>Barriles por estado</h2><span>15 registros · Toca un estado para filtrar</span></div><div class=\"ds-tk-c\"><button class=\"ds-ct\"><b>2</b><i>Limpio · En stock</i></button><button class=\"ds-ct\" aria-pressed=\"true\"><b>7</b><i>Lleno · En stock</i></button><button class=\"ds-ct\"><b>3</b><i>Lleno · Entregado</i></button><button class=\"ds-ct\"><b class=\"al\">1</b><i>Sucio · En stock</i></button></div></section>",
+      "css": ".ds-tk{background:var(--graphite,#262B31);color:var(--on-graph,#E7EAED);border-radius:3px;overflow:hidden;font-family:Archivo,sans-serif}.ds-tk-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--graphite-3,#4A515A)}.ds-tk-h h2{font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:.05em;color:var(--signal,#E9C46A);margin:0}.ds-tk-h span{font-size:13px;color:var(--on-graph-2,#A7AFB8)}.ds-tk-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.ds-ct{text-align:left;padding:14px 18px;border:0;border-right:1px solid var(--graphite-3,#4A515A);background:transparent;color:var(--on-graph,#E7EAED);display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:background-color .15s}.ds-ct:last-child{border-right:0}.ds-ct:hover{background:var(--graphite-2,#343A42)}.ds-ct:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:-3px}.ds-ct[aria-pressed=true]{background:var(--graphite-2,#343A42);box-shadow:inset 0 -3px 0 var(--signal,#E9C46A)}.ds-ct[aria-pressed=true] i{color:#fff}.ds-ct b{font:400 38px/.9 'Bebas Neue',sans-serif;color:#fff}.ds-ct b.al{color:var(--stamp-soft,#F08A7E)}.ds-ct i{font:normal 700 12px 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--on-graph-2,#A7AFB8)}"
+    },
+    {
+      "name": "Status Pills",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "One pill per lifecycle state, identical everywhere the state appears.",
+      "html": "<div style=\"display:flex;gap:6px;flex-wrap:wrap;padding:12px;background:#FAFAF7\"><span class=\"ds-pill clean\">Limpio · En stock</span><span class=\"ds-pill full\">Lleno · En stock</span><span class=\"ds-pill delivered\">Lleno · Entregado</span><span class=\"ds-pill dirty\">Sucio · En stock</span><span class=\"ds-pill remote\">Sucio · Remoto</span><span class=\"ds-pill washing\">Lavando</span></div>",
+      "css": ".ds-pill{display:inline-block;font:700 11px 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:2px;border:1px solid;white-space:nowrap}.ds-pill.clean{color:var(--ok,#2D7A4D)}.ds-pill.full{color:var(--ink,#1C1F24);border-color:var(--ink-2,#4F555D);background:var(--paper,#FAFAF7)}.ds-pill.delivered{color:var(--on-graph,#E7EAED);background:var(--graphite,#262B31);border-color:var(--graphite,#262B31)}.ds-pill.dirty{color:var(--stamp,#B3261A)}.ds-pill.remote{color:var(--stamp,#B3261A);border-style:dashed}.ds-pill.washing{color:var(--ochre,#8A6A12)}.ds-pill.other{color:var(--ink-2,#4F555D);border-color:var(--steel-3,#A9B0B8)}"
+    },
+    {
+      "name": "Ledger with Selection Bar",
+      "kind": "custom",
+      "refersTo": "ledger",
+      "description": "Paper ledger with manila keg-ID tags; picked rows fill with picked under a graphite selection bar.",
+      "html": "<div class=\"ds-lw\"><div class=\"ds-sb\"><b>2 seleccionados</b><span>MB-0101, MB-0131</span><button class=\"ds-btn ds-btn-signal ds-sm\">Editar en lote</button><button class=\"ds-btn ds-on-dark ds-sm\">Quitar selección</button></div><table class=\"ds-lg\"><thead><tr><th></th><th>Barril</th><th>Estado</th><th>Ubicación</th><th>Lote</th></tr></thead><tbody><tr class=\"pk\"><td><input type=\"checkbox\" checked></td><td><span class=\"ds-ktag\">MB-0101</span></td><td><span class=\"ds-pill full\">Lleno · En stock</span></td><td>Cervecería</td><td>IPA2412-03</td></tr><tr><td><input type=\"checkbox\"></td><td><span class=\"ds-ktag\">MB-0107</span></td><td><span class=\"ds-pill remote\">Sucio · Remoto</span></td><td>La Terraza</td><td>STO2411-02</td></tr><tr class=\"pk\"><td><input type=\"checkbox\" checked></td><td><span class=\"ds-ktag can\">MB-0131</span></td><td><span class=\"ds-pill delivered\">Lleno · Entregado</span></td><td>MHQ</td><td>PIL2412-01</td></tr></tbody></table></div>",
+      "css": ".ds-btn{font:700 14px Archivo,system-ui,sans-serif;border-radius:3px;padding:0 14px;min-height:40px;border:1px solid var(--steel-2,#C2C8CE);background:var(--paper,#FAFAF7);color:var(--ink,#1C1F24);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s,border-color .15s,transform .08s}.ds-btn:hover{border-color:var(--steel-3,#A9B0B8);background:#fff}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}.ds-btn-signal{background:var(--signal,#E9C46A);border-color:var(--signal-2,#D9AE45)}.ds-btn-signal:hover{background:#F0CD78;border-color:var(--signal-2,#D9AE45)}.ds-sm{min-height:32px;font-size:13px;padding:0 10px}.ds-on-dark{background:transparent;border-color:var(--graphite-3,#4A515A);color:var(--on-graph,#E7EAED)}.ds-on-dark:hover{background:transparent;border-color:var(--on-graph-2,#A7AFB8);color:#fff}.ds-pill{display:inline-block;font:700 11px 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:2px;border:1px solid;white-space:nowrap}.ds-pill.clean{color:var(--ok,#2D7A4D)}.ds-pill.full{color:var(--ink,#1C1F24);border-color:var(--ink-2,#4F555D);background:var(--paper,#FAFAF7)}.ds-pill.delivered{color:var(--on-graph,#E7EAED);background:var(--graphite,#262B31);border-color:var(--graphite,#262B31)}.ds-pill.dirty{color:var(--stamp,#B3261A)}.ds-pill.remote{color:var(--stamp,#B3261A);border-style:dashed}.ds-pill.washing{color:var(--ochre,#8A6A12)}.ds-pill.other{color:var(--ink-2,#4F555D);border-color:var(--steel-3,#A9B0B8)}.ds-ktag{display:inline-block;padding:4px 10px 3px 12px;background:var(--manila,#EFE2BD);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);font:700 14px 'Archivo Narrow',sans-serif;letter-spacing:.04em;color:var(--ink,#1C1F24);box-shadow:inset 0 0 0 1px var(--manila-3,#CDB97F)}.ds-ktag.can{background:var(--manila-2,#E2D19D)}.ds-lw{background:var(--paper,#FAFAF7);border:1px solid var(--steel-2,#C2C8CE);border-radius:3px;overflow:hidden;font-family:Archivo,sans-serif;font-variant-numeric:tabular-nums}.ds-sb{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--graphite,#262B31);color:var(--on-graph,#E7EAED)}.ds-sb b{font:400 20px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:#fff}.ds-sb span{font-size:13px;color:var(--on-graph-2,#A7AFB8);flex:1}.ds-lg{width:100%;border-collapse:collapse;font-size:14px;color:var(--ink,#1C1F24)}.ds-lg th{text-align:left;font:700 11px 'Archivo Narrow',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2,#4F555D);padding:10px 14px;border-bottom:2px solid var(--graphite,#262B31)}.ds-lg td{padding:10px 14px;border-bottom:1px solid var(--steel,#D3D8DD);white-space:nowrap}.ds-lg tbody tr:hover td{background:#F2F3EF}.ds-lg tr.pk td{background:var(--picked,#F3E7C4)}.ds-lg input{width:18px;height:18px;accent-color:var(--graphite,#262B31)}"
+    },
+    {
+      "name": "Phone Keg Card",
+      "kind": "card",
+      "refersTo": "keg-card",
+      "description": "Manila card with the 12px cut that replaces ledger rows on phone; picked cards take the signal-deep ring.",
+      "html": "<div style=\"display:flex;flex-direction:column;gap:10px;padding:10px;background:#D3D8DD;max-width:360px\"><div class=\"ds-kc\"><input type=\"checkbox\"><div><div class=\"kid\">MB-0107 · 30 L</div><div class=\"bt\">STO2411-02</div><div class=\"mt\">La Terraza · 22/11/2026</div></div><div class=\"sd\"><span class=\"ds-pill remote\">Sucio · Remoto</span><button class=\"ds-btn ds-sm\">Editar</button></div></div><div class=\"ds-kc pk\"><input type=\"checkbox\" checked><div><div class=\"kid\">MB-0124 · 20 L</div><div class=\"bt\">LAG2411-07</div><div class=\"mt\">Cervecería · 07/12/2026</div></div><div class=\"sd\"><span class=\"ds-pill dirty\">Sucio · En stock</span><button class=\"ds-btn ds-sm\">Editar</button></div></div></div>",
+      "css": ".ds-btn{font:700 14px Archivo,system-ui,sans-serif;border-radius:3px;padding:0 14px;min-height:40px;border:1px solid var(--steel-2,#C2C8CE);background:var(--paper,#FAFAF7);color:var(--ink,#1C1F24);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s,border-color .15s,transform .08s}.ds-btn:hover{border-color:var(--steel-3,#A9B0B8);background:#fff}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}.ds-sm{min-height:32px;font-size:13px;padding:0 10px}.ds-pill{display:inline-block;font:700 11px 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:2px;border:1px solid;white-space:nowrap}.ds-pill.clean{color:var(--ok,#2D7A4D)}.ds-pill.full{color:var(--ink,#1C1F24);border-color:var(--ink-2,#4F555D);background:var(--paper,#FAFAF7)}.ds-pill.delivered{color:var(--on-graph,#E7EAED);background:var(--graphite,#262B31);border-color:var(--graphite,#262B31)}.ds-pill.dirty{color:var(--stamp,#B3261A)}.ds-pill.remote{color:var(--stamp,#B3261A);border-style:dashed}.ds-pill.washing{color:var(--ochre,#8A6A12)}.ds-pill.other{color:var(--ink-2,#4F555D);border-color:var(--steel-3,#A9B0B8)}.ds-kc{background:var(--manila,#EFE2BD);padding:12px 12px 12px 14px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;font-family:Archivo,sans-serif;color:var(--ink,#1C1F24)}.ds-kc.pk{box-shadow:inset 0 0 0 3px var(--signal-2,#D9AE45)}.ds-kc input{width:22px;height:22px;accent-color:var(--graphite,#262B31)}.ds-kc .kid{font:700 15px 'Archivo Narrow',sans-serif;letter-spacing:.04em}.ds-kc .bt{font:400 22px/1 'Bebas Neue',sans-serif;letter-spacing:.02em;margin-top:3px}.ds-kc .mt{font-size:13px;color:var(--ink-2,#4F555D);margin-top:4px}.ds-kc .sd{display:flex;flex-direction:column;align-items:flex-end;gap:8px}"
+    },
+    {
+      "name": "Bulk Edit Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text field; in bulk edit a changed field gets the signal ring and the ochre se actualizará marker.",
+      "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;background:#FAFAF7;max-width:440px\"><label class=\"ds-f tc\"><span>Estado<em>se actualizará</em></span><input class=\"ds-in\" value=\"Dirty | In stock\"></label><label class=\"ds-f idle\"><span>Ubicación</span><input class=\"ds-in\" placeholder=\"Sin cambios\"></label></div>",
+      "css": ".ds-f{display:flex;flex-direction:column;gap:4px;font:600 12px Archivo,sans-serif;color:var(--ink-2,#4F555D)}.ds-in{font:500 15px Archivo,sans-serif;height:42px;border:1px solid var(--steel-3,#A9B0B8);border-radius:3px;padding:0 10px;background:#fff;color:var(--ink,#1C1F24)}.ds-in::placeholder{color:#6B7279}.ds-in:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:2px}.ds-f.tc>span{color:var(--ink,#1C1F24)}.ds-f.tc .ds-in{border-color:var(--signal-2,#D9AE45);box-shadow:0 0 0 2px var(--signal,#E9C46A)}.ds-f.idle .ds-in{color:var(--ink-2,#4F555D)}.ds-f em{font:normal 700 11px 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre,#8A6A12);margin-left:6px}"
+    },
+    {
+      "name": "Shell and Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "shell-bar",
+      "description": "Graphite bar with signal underline on desktop; phone bottom nav with Registrar as the signal button.",
+      "html": "<div class=\"ds-sh\"><div class=\"ds-br\">Madueño<i></i>Registro</div><nav><button aria-current=\"page\">Barriles</button><button>Inventario</button></nav></div><nav class=\"ds-bn\"><button aria-current=\"page\">Barriles</button><button class=\"add\">+ Registrar</button><button>Inventario</button></nav>",
+      "css": ".ds-sh{background:var(--graphite,#262B31);height:58px;display:flex;align-items:center;gap:22px;padding:0 24px}.ds-br{font:400 25px/1 'Bebas Neue',sans-serif;letter-spacing:.06em;color:#fff;display:flex;align-items:center;gap:10px}.ds-br i{width:6px;height:6px;border-radius:50%;background:var(--signal,#E9C46A)}.ds-sh nav{display:flex;gap:2px;align-self:stretch}.ds-sh nav button,.ds-bn button{font:600 14px Archivo,sans-serif;color:var(--on-graph-2,#A7AFB8);background:none;border:0;padding:0 14px;cursor:pointer;transition:color .15s}.ds-sh nav button:hover{color:#fff}.ds-sh nav button:focus-visible,.ds-bn button:focus-visible{outline:3px solid var(--signal,#E9C46A);outline-offset:-3px}.ds-sh nav button[aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 var(--signal,#E9C46A)}.ds-bn{display:grid;grid-template-columns:repeat(3,1fr);background:var(--graphite,#262B31);border-top:1px solid var(--graphite-3,#4A515A);margin-top:12px;max-width:390px}.ds-bn button{height:60px}.ds-bn button[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 var(--signal,#E9C46A)}.ds-bn .add{margin:9px 6px;height:42px;border-radius:3px;background:var(--signal,#E9C46A);border:1px solid var(--signal-2,#D9AE45);color:var(--ink,#1C1F24);font-weight:700}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Graphite confirmation toast; stamp red for errors.",
+      "html": "<div class=\"ds-toast\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5 9-10\"/></svg><span>3 barriles actualizados</span></div><div class=\"ds-toast err\" style=\"margin-top:8px\">No se pudo guardar</div>",
+      "css": ".ds-toast{max-width:380px;background:var(--graphite,#262B31);color:#fff;border-radius:3px;padding:12px 16px;font:500 14px Archivo,sans-serif;display:flex;gap:10px;align-items:flex-start;box-shadow:0 10px 30px rgba(20,24,28,.35);animation:ds-ti .28s cubic-bezier(.16,1,.3,1)}.ds-toast.err{background:var(--stamp,#B3261A)}@keyframes ds-ti{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cold-Room Tag Board",
+    "overview": "The keg log is the same cold-room wall as the Tap Dashboard (Madueño · Barriles), seen from the brewery side. Brushed steel is the ground, the graphite bar and a graphite ticket hang at the top, the log itself is a paper ledger clipped below, and every keg ID is a small manila tag with its corner cut. One product family: the names, tokens and rules below are the Tap Dashboard's wherever the keg log uses them, and the keg log adds only what its own job needs (a status ticket that filters, a selectable ledger, lifecycle pills, bulk edit).\n\nDensity is operational. The first thing on the board is how many kegs sit in each state, in Bebas numerals on the ticket; each count is also the filter for that state. The ledger below reads row by row in tabular Archivo with the keg ID tagged in manila and the state as a bordered pill. On phone the ledger turns into a stack of manila keg cards, the counts compress into a five-cell strip, and a graphite bottom nav carries the one signal action, Registrar.\n\nThe system rejects what it replaced and what the category defaults to: the dark stone surface with amber accents, and KPI tiles stacked over a generic admin table.",
+    "keyCharacteristics": [
+      "Steel ground with a fine vertical brushed grain; graphite for the bar, the ticket, the selection bar and the bottom nav; paper for ledgers, dialogs and the login form; manila only for things that stand for a physical keg or can.",
+      "Clipped top-left corner on every manila element (8px on keg-ID tags, 12px on phone keg cards and can count tags), and nothing else.",
+      "Signal yellow is the single action, selection and current-place color; stamp red is the single problem and failure color.",
+      "Three typefaces in fixed roles: Bebas Neue for names and numbers, Archivo for UI, Archivo Narrow caps for codes and status labels.",
+      "3px radii, 1px borders, tabular figures, flat board; only the dialog and toast float."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Signal yellow marks what to do next, what is selected, or where you are: the primary action in a group, the current nav item and count filter, picked kegs, touched fields, focus. Never a status color, never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stamp Rule",
+        "body": "Red means a keg that needs attention (dirty, remote) or a failure. It is never a brand accent, and it never fills a confirm button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lifecycle Pill Rule",
+        "body": "Each state has one pill and keeps it everywhere: Limpio green, Lleno ink on paper with an ink-2 border, Entregado filled graphite with on-graphite text, Sucio red, Remoto red dashed, Lavando ochre, unknown ink-2 on steel-3. Pills are outlined in their own color; only Lleno (paper) and Entregado (graphite) carry a fill, and no pill is ever manila.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number uses tabular figures (set on the body), so counts, dates and can totals align.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Bebas for names and numbers people scan, Archivo for anything they read or press, Archivo Narrow only for codes and labels. No fourth face; no UI text in Bebas.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Board Rule",
+        "body": "Nothing on the board casts a drop shadow. Shadows belong only to the dialog and the toast.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take names, tokens and rules from the Tap Dashboard (Madueño · Barriles) first; add a keg-log component only when its job is new.",
+      "**Do** give anything that stands for a physical keg or can the manila fill and the clipped top-left corner (8px tags, 12px cards).",
+      "**Do** keep the status ticket's counts as the filters for the ledger, with the pressed cell marked by the signal underline.",
+      "**Do** show each state with its own pill per the Lifecycle Pill Rule, everywhere the state appears.",
+      "**Do** keep one signal action per group and mark selected rows with picked and selected cards with the signal-deep ring.",
+      "**Do** confirm deletes with the graphite Dark button in a narrow dialog.",
+      "**Do** mark changed fields in bulk edit with the signal ring and the ochre \"se actualizará\" marker, and leave untouched fields idle.",
+      "**Do** keep 3px radii, 40px minimum buttons (46px in phone sheets), 46px phone inputs at 16px, and the 3px signal focus outline.",
+      "**Do** fit both Spanish and English labels; the phone count strip switches to short labels."
+    ],
+    "donts": [
+      "**Don't** put drop shadows on the board, the ledger or keg cards; shadows belong only to dialogs and toasts.",
+      "**Don't** use signal yellow for a status, or stamp red as an accent or a confirm-button fill.",
+      "**Don't** use manila or the clipped corner for anything that is not a keg or can.",
+      "**Don't** bring back the dark stone surface with amber accents, or KPI tiles over a table.",
+      "**Don't** add a fourth typeface or set UI text in Bebas."
+    ]
+  }
+}

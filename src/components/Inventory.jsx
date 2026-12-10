@@ -79,7 +79,7 @@ export default function Inventory() {
                     const total = allSizes.reduce((sum, size) => sum + (row[size] || 0), 0)
                     return (
                       <tr key={beer}>
-                        <td className="name">{beer}</td>
+                        <td><span className="ktag">{beer}</span></td>
                         {allSizes.map(size => (
                           <td key={size} className={`num ${(row[size] || 0) === 0 ? 'zero' : ''}`} style={{ fontWeight: row[size] ? 700 : 500 }}>{row[size] || 0}</td>
                         ))}

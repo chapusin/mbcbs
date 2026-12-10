@@ -8,7 +8,7 @@ colors:
   stamp-soft: "#F08A7E"
   stamp-ochre: "#8A6A12"
   ok-green: "#2D7A4D"
-  steel: "#D3D8DD"
+  steel: "#E2E1DA"
   steel-2: "#C2C8CE"
   steel-3: "#A9B0B8"
   graphite: "#262B31"
